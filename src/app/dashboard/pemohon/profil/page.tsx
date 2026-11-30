@@ -264,10 +264,15 @@ export default function ProfilPemohonPage() {
 
   const displayAvatar = avatarPreview || resolvedPhotoUrl;
 
+  const profileOrgName =
+    typeof profile?.organization === "string"
+      ? profile.organization
+      : (profile?.organization as { name?: string } | null)?.name;
+
   const displayOrgName =
     orgData.namaOrganisasi ||
     organization?.name ||
-    profile?.organization ||
+    profileOrgName ||
     "Belum melengkapi data lembaga";
 
   const userInitials = displayName
