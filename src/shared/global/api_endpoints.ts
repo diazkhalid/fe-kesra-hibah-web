@@ -36,6 +36,13 @@ const API_ENDPOINT = {
       VERIFICATION: (id: string) =>
         `${baseUrl}/admin/submissions/${id}/verification`,
     },
+    PEMOHON: {
+      INDEX: `${baseUrl}/admin/pemohon`,
+      DETAIL: (id: string) => `${baseUrl}/admin/pemohon/${id}`,
+    },
+    LAPORAN: {
+      GET: `${baseUrl}/admin/reports/verification`,
+    },
   },
 };
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
@@ -18,56 +18,22 @@ import {
   BadgeCheck,
   ExternalLink,
   FileSpreadsheet,
-  ShieldCheck,
   Calendar,
   Hash,
   Users2,
   Landmark,
   Copy,
   Check,
+  Loader2,
+  AlertCircle,
 } from "lucide-react";
-
-interface SubmissionHistory {
-  id: string;
-  nomor: string;
-  tahun: string;
-  bidang: string;
-  kegiatan: string;
-  tanggal: string;
-  status: "menunggu_verifikasi" | "terverifikasi" | "ditolak";
-  dana: string;
-  nominalAngka: number;
-  catatan?: string;
-}
-
-interface ApplicantDetailRecord {
-  id: string;
-  namaLengkap: string;
-  nik: string;
-  tempatLahir: string;
-  tanggalLahir: string;
-  jenisKelamin: string;
-  email: string;
-  nomorHp: string;
-  tanggalRegistrasi: string;
-  alamatLengkap: string;
-  organisasi: {
-    namaOrganisasi: string;
-    jenisOrganisasi: string;
-    nomorAktaPendirian: string;
-    tanggalPendirian: string;
-    nomorSkOrganisasi: string;
-    alamatOrganisasi: string;
-    namaKetua: string;
-    nomorHpKetua: string;
-    namaSekretaris: string;
-    namaBendahara: string;
-  };
-  riwayat: SubmissionHistory[];
-}
+import { useAdminPemohon } from "@/features/admin-pemohon/hooks/usePemohon.hook";
+import { useAdminPengajuan } from "@/features/admin-pengajuan/hooks/usePengajuan.hook";
+import { GrantApplicationStatus } from "@/features/pemohon-pengajuan/types/pengajuan.type";
+import APP_CONFIG from "@/shared/global/app_config";
 
 const SUBMISSION_STATUS_META: Record<
-  SubmissionHistory["status"],
+  GrantApplicationStatus,
   {
     label: string;
     badgeClass: string;
@@ -95,106 +61,6 @@ const SUBMISSION_STATUS_META: Record<
   },
 };
 
-const DUMMY_APPLICANT_DETAILS: Record<string, ApplicantDetailRecord> = {
-  "usr-001": {
-    id: "usr-001",
-    namaLengkap: "Ahmad Fauzi",
-    nik: "5204081205880003",
-    tempatLahir: "Sumbawa Besar",
-    tanggalLahir: "12 Mei 1988",
-    jenisKelamin: "Laki-laki",
-    email: "ahmad.fauzi@nuruliman.or.id",
-    nomorHp: "081237889910",
-    tanggalRegistrasi: "15 Januari 2026",
-    alamatLengkap:
-      "Jl. Kebayan No. 14, Kelurahan Uma Sima, Kecamatan Sumbawa, Kabupaten Sumbawa",
-    organisasi: {
-      namaOrganisasi: "Yayasan Nurul Iman Sumbawa",
-      jenisOrganisasi: "Yayasan / Lembaga Keagamaan",
-      nomorAktaPendirian: "AHU-0014829.AH.01.04.Tahun 2019",
-      tanggalPendirian: "17 Agustus 2019",
-      nomorSkOrganisasi: "SK-04/YNI-SBW/2024",
-      alamatOrganisasi:
-        "Jl. Garuda Gg. Melati No. 08, Kelurahan Lempeh, Kecamatan Sumbawa, Kabupaten Sumbawa",
-      namaKetua: "Ahmad Fauzi",
-      nomorHpKetua: "081237889910",
-      namaSekretaris: "Siti Rahmawati, S.Pd.",
-      namaBendahara: "Muhammad Ridwan, S.E.",
-    },
-    riwayat: [
-      {
-        id: "hb-2026-001",
-        nomor: "HIB-2026-001",
-        tahun: "2026",
-        bidang: "Pendidikan & Pembinaan Keagamaan",
-        kegiatan:
-          "Bantuan Pendidikan & Rehabilitasi Ruang Belajar TPQ Al-Hikmah",
-        tanggal: "14 Nov 2026",
-        status: "menunggu_verifikasi",
-        dana: "Rp 50.000.000",
-        nominalAngka: 50000000,
-        catatan:
-          "Berkas proposal baru masuk dan sedang dalam antrean pemeriksaan verifikator.",
-      },
-      {
-        id: "hb-2026-004",
-        nomor: "HIB-2026-004",
-        tahun: "2026",
-        bidang: "Keagamaan & Sarana Ibadah",
-        kegiatan:
-          "Pengadaan Perlengkapan Seni Islami dan Pembinaan Remaja Masjid",
-        tanggal: "19 Okt 2026",
-        status: "terverifikasi",
-        dana: "Rp 18.500.000",
-        nominalAngka: 18500000,
-        catatan:
-          "Seluruh kelengkapan administrasi dan akta yayasan dinyatakan lengkap dan sesuai.",
-      },
-    ],
-  },
-  "usr-002": {
-    id: "usr-002",
-    namaLengkap: "H. Abdul Rahman, Lc.",
-    nik: "5204010204750001",
-    tempatLahir: "Sumbawa",
-    tanggalLahir: "02 April 1975",
-    jenisKelamin: "Laki-laki",
-    email: "alikhlas.sbw@gmail.com",
-    nomorHp: "081339556677",
-    tanggalRegistrasi: "10 Februari 2026",
-    alamatLengkap:
-      "Jl. Garuda No. 05, Kelurahan Lempeh, Kecamatan Sumbawa, Kabupaten Sumbawa",
-    organisasi: {
-      namaOrganisasi: "Masjid Besar Al-Ikhlas Sumbawa",
-      jenisOrganisasi: "Yayasan / Lembaga Keagamaan",
-      nomorAktaPendirian: "SK-KEMENAG/SBW/2012",
-      tanggalPendirian: "10 Mei 2012",
-      nomorSkOrganisasi: "01/DKM-AI/2025",
-      alamatOrganisasi:
-        "Jl. Garuda No. 05, Kelurahan Lempeh, Kecamatan Sumbawa, Kabupaten Sumbawa",
-      namaKetua: "H. Abdul Rahman, Lc.",
-      nomorHpKetua: "081339556677",
-      namaSekretaris: "Drs. H. Mahmud",
-      namaBendahara: "H. Ibrahim, S.E.",
-    },
-    riwayat: [
-      {
-        id: "hb-2026-002",
-        nomor: "HIB-2026-002",
-        tahun: "2026",
-        bidang: "Sarana Ibadah",
-        kegiatan:
-          "Bantuan Sarana Ibadah dan Pengadaan Sistem Tata Suara Masjid",
-        tanggal: "08 Nov 2026",
-        status: "menunggu_verifikasi",
-        dana: "Rp 30.000.000",
-        nominalAngka: 30000000,
-        catatan: "Menunggu penjadwalan pemeriksaan dokumen oleh tim Kesra.",
-      },
-    ],
-  },
-};
-
 function formatRupiah(amount: number): string {
   return new Intl.NumberFormat("id-ID", {
     style: "currency",
@@ -203,27 +69,137 @@ function formatRupiah(amount: number): string {
   }).format(amount);
 }
 
+function formatDateIndonesian(isoDate?: string | null): string {
+  if (!isoDate) return "-";
+  const parsed = new Date(isoDate);
+  if (Number.isNaN(parsed.getTime())) return isoDate;
+  return parsed.toLocaleDateString("id-ID", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+function formatGender(gender?: string | null): string {
+  if (!gender) return "-";
+  const normalized = gender.trim().toUpperCase();
+  if (normalized === "L" || normalized === "LAKI-LAKI") return "Laki-laki";
+  if (normalized === "P" || normalized === "PEREMPUAN") return "Perempuan";
+  return gender;
+}
+
+function resolvePhotoUrl(rawUrl?: string | null): string {
+  if (!rawUrl) return "";
+  if (rawUrl.startsWith("http://") || rawUrl.startsWith("https://")) {
+    return rawUrl;
+  }
+  return `${APP_CONFIG.STORAGE_URL}${rawUrl.startsWith("/") ? "" : "/"}${rawUrl}`;
+}
+
 export default function AdminDetailPemohonPage() {
   const params = useParams();
   const router = useRouter();
-  const idParam = typeof params?.id === "string" ? params.id : "usr-001";
+  const idParam = typeof params?.id === "string" ? params.id : "";
 
-  const applicant = DUMMY_APPLICANT_DETAILS[idParam] || {
-    ...DUMMY_APPLICANT_DETAILS["usr-001"],
-    id: idParam,
-    namaLengkap: "Ahmad Fauzi",
-  };
+  const {
+    detailPemohon,
+    isLoadingDetail,
+    fetchDetailPemohon,
+    error: detailError,
+  } = useAdminPemohon();
+
+  const {
+    pengajuanList,
+    isLoadingList: isLoadingPengajuan,
+    fetchPengajuanList,
+  } = useAdminPengajuan();
 
   const [activeTab, setActiveTab] = useState<"profil" | "riwayat">("profil");
   const [copiedField, setCopiedField] = useState<string | null>(null);
 
-  const handleCopy = (label: string, value: string) => {
+  useEffect(() => {
+    if (idParam) {
+      fetchDetailPemohon(idParam);
+    }
+  }, [idParam, fetchDetailPemohon]);
+
+  // Muat daftar pengajuan terkait nama pemohon/organisasi saat detailPemohon tersedia
+  useEffect(() => {
+    if (!detailPemohon) return;
+    fetchPengajuanList({
+      applicant_name: detailPemohon.full_name || undefined,
+      organization_name:
+        detailPemohon.organization?.name ||
+        detailPemohon.organization_name ||
+        undefined,
+      page: 1,
+      rows_per_page: 50,
+    });
+  }, [detailPemohon, fetchPengajuanList]);
+
+  const handleCopy = (label: string, value?: string | null) => {
+    if (!value) return;
     navigator.clipboard.writeText(value);
     setCopiedField(label);
     setTimeout(() => setCopiedField(null), 2000);
   };
 
-  const initials = applicant.namaLengkap
+  if (isLoadingDetail) {
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3 text-center">
+        <Loader2 className="w-7 h-7 animate-spin text-app-primary" />
+        <p className="text-xs font-semibold text-slate-600">
+          Memuat detail profil pemohon...
+        </p>
+      </div>
+    );
+  }
+
+  if (detailError || !detailPemohon) {
+    return (
+      <div className="py-12 max-w-lg mx-auto">
+        <div className="rounded-3xl bg-white border border-red-200 p-6 text-center space-y-4 shadow-2xs">
+          <div className="mx-auto w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center">
+            <AlertCircle className="w-6 h-6" />
+          </div>
+          <div className="space-y-1">
+            <h2 className="text-base font-extrabold text-slate-900">
+              Gagal Memuat Detail Pemohon
+            </h2>
+            <p className="text-xs text-slate-500 leading-relaxed">
+              {detailError || "Data akun pemohon tidak ditemukan."}
+            </p>
+          </div>
+          <div className="flex items-center justify-center gap-2.5 pt-1">
+            <button
+              type="button"
+              onClick={() => router.push("/dashboard/admin/data-pemohon")}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Kembali</span>
+            </button>
+            {idParam && (
+              <button
+                type="button"
+                onClick={() => fetchDetailPemohon(idParam)}
+                className="px-4 py-2 rounded-xl bg-app-primary hover:bg-app-primary-800 text-white text-xs font-bold cursor-pointer"
+              >
+                Coba Lagi
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const applicant = detailPemohon;
+  const org = applicant.organization;
+  const displayOrgName = org?.name || applicant.organization_name || "-";
+  const photoUrl = resolvePhotoUrl(applicant.profile_photo_url);
+
+  const initials = (applicant.full_name || "PM")
     .replace(/[^a-zA-Z\s]/g, "")
     .trim()
     .split(/\s+/)
@@ -231,11 +207,6 @@ export default function AdminDetailPemohonPage() {
     .map((n) => n[0])
     .join("")
     .toUpperCase();
-
-  const totalNominalUsulan = applicant.riwayat.reduce(
-    (acc, item) => acc + item.nominalAngka,
-    0,
-  );
 
   return (
     <div className="space-y-6 pb-14">
@@ -262,7 +233,7 @@ export default function AdminDetailPemohonPage() {
           </Link>
           <ChevronRight className="w-3 h-3 text-slate-400" />
           <span className="text-app-primary font-bold">
-            {applicant.namaLengkap}
+            {applicant.full_name}
           </span>
         </nav>
 
@@ -291,11 +262,20 @@ export default function AdminDetailPemohonPage() {
           </div>
 
           <div className="px-5 pb-6 -mt-10 relative space-y-5">
-            {/* Avatar & Status Badge */}
+            {/* Avatar / Foto Profil & Status Badge */}
             <div className="flex items-end justify-between">
-              <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-app-secondary to-app-secondary-500 text-app-primary-950 flex items-center justify-center font-extrabold text-2xl ring-4 ring-white shadow-md">
-                {initials}
-              </div>
+              {photoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={photoUrl}
+                  alt={applicant.full_name}
+                  className="w-20 h-20 rounded-2xl object-cover ring-4 ring-white shadow-md bg-slate-100"
+                />
+              ) : (
+                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-app-secondary to-app-secondary-500 text-app-primary-950 flex items-center justify-center font-extrabold text-2xl ring-4 ring-white shadow-md">
+                  {initials || "PM"}
+                </div>
+              )}
 
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10.5px] font-bold">
                 <BadgeCheck className="w-3.5 h-3.5 text-emerald-600" />
@@ -306,13 +286,13 @@ export default function AdminDetailPemohonPage() {
             {/* Nama & Lembaga */}
             <div className="space-y-1">
               <h1 className="text-lg font-extrabold text-slate-900 leading-snug">
-                {applicant.namaLengkap}
+                {applicant.full_name}
               </h1>
               <p className="text-xs font-bold text-app-primary">
-                {applicant.organisasi.namaOrganisasi}
+                {displayOrgName}
               </p>
               <p className="text-[11px] text-slate-400">
-                Terdaftar sejak {applicant.tanggalRegistrasi}
+                Terdaftar sejak {formatDateIndonesian(applicant.registered_at)}
               </p>
             </div>
 
@@ -323,7 +303,7 @@ export default function AdminDetailPemohonPage() {
                   Total Proposal
                 </p>
                 <p className="text-base font-extrabold text-slate-900 mt-0.5">
-                  {applicant.riwayat.length}{" "}
+                  {applicant.submission_count}{" "}
                   <span className="text-[11px] font-medium text-slate-500">
                     Berkas
                   </span>
@@ -335,7 +315,7 @@ export default function AdminDetailPemohonPage() {
                   Akumulasi Usulan
                 </p>
                 <p className="text-xs sm:text-[13px] font-extrabold text-app-primary-950 mt-1 truncate">
-                  {formatRupiah(totalNominalUsulan)}
+                  {formatRupiah(applicant.total_requested_amount ?? 0)}
                 </p>
               </div>
             </div>
@@ -346,63 +326,69 @@ export default function AdminDetailPemohonPage() {
                 <div className="flex items-center gap-2 min-w-0">
                   <Hash className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                   <span className="font-mono font-bold text-slate-700 truncate">
-                    {applicant.nik}
+                    {applicant.nik || "-"}
                   </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleCopy("nik", applicant.nik)}
-                  title="Salin NIK"
-                  className="text-slate-400 hover:text-app-primary transition-colors cursor-pointer shrink-0"
-                >
-                  {copiedField === "nik" ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
-                  ) : (
-                    <Copy className="w-3.5 h-3.5" />
-                  )}
-                </button>
+                {applicant.nik && (
+                  <button
+                    type="button"
+                    onClick={() => handleCopy("nik", applicant.nik)}
+                    title="Salin NIK"
+                    className="text-slate-400 hover:text-app-primary transition-colors cursor-pointer shrink-0"
+                  >
+                    {copiedField === "nik" ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                  </button>
+                )}
               </div>
 
               <div className="flex items-center justify-between gap-2 rounded-xl bg-slate-50/80 px-3 py-2">
                 <div className="flex items-center gap-2 min-w-0">
                   <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                   <span className="font-semibold text-slate-700 truncate">
-                    {applicant.nomorHp}
+                    {applicant.phone || "-"}
                   </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleCopy("hp", applicant.nomorHp)}
-                  title="Salin Nomor HP"
-                  className="text-slate-400 hover:text-app-primary transition-colors cursor-pointer shrink-0"
-                >
-                  {copiedField === "hp" ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
-                  ) : (
-                    <Copy className="w-3.5 h-3.5" />
-                  )}
-                </button>
+                {applicant.phone && (
+                  <button
+                    type="button"
+                    onClick={() => handleCopy("hp", applicant.phone)}
+                    title="Salin Nomor HP"
+                    className="text-slate-400 hover:text-app-primary transition-colors cursor-pointer shrink-0"
+                  >
+                    {copiedField === "hp" ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                  </button>
+                )}
               </div>
 
               <div className="flex items-center justify-between gap-2 rounded-xl bg-slate-50/80 px-3 py-2">
                 <div className="flex items-center gap-2 min-w-0">
                   <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                   <span className="font-semibold text-slate-700 truncate">
-                    {applicant.email}
+                    {applicant.email || "-"}
                   </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleCopy("email", applicant.email)}
-                  title="Salin Email"
-                  className="text-slate-400 hover:text-app-primary transition-colors cursor-pointer shrink-0"
-                >
-                  {copiedField === "email" ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
-                  ) : (
-                    <Copy className="w-3.5 h-3.5" />
-                  )}
-                </button>
+                {applicant.email && (
+                  <button
+                    type="button"
+                    onClick={() => handleCopy("email", applicant.email)}
+                    title="Salin Email"
+                    className="text-slate-400 hover:text-app-primary transition-colors cursor-pointer shrink-0"
+                  >
+                    {copiedField === "email" ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -435,7 +421,7 @@ export default function AdminDetailPemohonPage() {
               }`}
             >
               <FolderKanban className="w-3.5 h-3.5" />
-              <span>Riwayat Pengajuan ({applicant.riwayat.length})</span>
+              <span>Riwayat Pengajuan ({applicant.submission_count})</span>
             </button>
           </div>
 
@@ -466,7 +452,7 @@ export default function AdminDetailPemohonPage() {
                       Nama Lengkap
                     </span>
                     <p className="font-bold text-slate-900 mt-0.5">
-                      {applicant.namaLengkap}
+                      {applicant.full_name || "-"}
                     </p>
                   </div>
 
@@ -475,7 +461,7 @@ export default function AdminDetailPemohonPage() {
                       NIK Kependudukan
                     </span>
                     <p className="font-mono font-bold text-slate-900 mt-0.5">
-                      {applicant.nik}
+                      {applicant.nik || "-"}
                     </p>
                   </div>
 
@@ -484,7 +470,8 @@ export default function AdminDetailPemohonPage() {
                       Tempat, Tanggal Lahir
                     </span>
                     <p className="font-semibold text-slate-800 mt-0.5">
-                      {applicant.tempatLahir}, {applicant.tanggalLahir}
+                      {applicant.birth_place || "-"},{" "}
+                      {formatDateIndonesian(applicant.birth_date)}
                     </p>
                   </div>
 
@@ -493,7 +480,7 @@ export default function AdminDetailPemohonPage() {
                       Jenis Kelamin
                     </span>
                     <p className="font-semibold text-slate-800 mt-0.5">
-                      {applicant.jenisKelamin}
+                      {formatGender(applicant.gender)}
                     </p>
                   </div>
 
@@ -503,7 +490,7 @@ export default function AdminDetailPemohonPage() {
                     </span>
                     <p className="font-semibold text-slate-800 mt-0.5 flex items-start gap-1.5 leading-relaxed">
                       <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
-                      <span>{applicant.alamatLengkap}</span>
+                      <span>{applicant.address || "-"}</span>
                     </p>
                   </div>
                 </div>
@@ -525,97 +512,105 @@ export default function AdminDetailPemohonPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 pt-1 text-xs">
-                  <div>
-                    <span className="text-[10.5px] font-semibold text-slate-400">
-                      Nama Organisasi / Lembaga
-                    </span>
-                    <p className="font-bold text-slate-900 mt-0.5">
-                      {applicant.organisasi.namaOrganisasi}
-                    </p>
-                  </div>
+                {org ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 pt-1 text-xs">
+                    <div>
+                      <span className="text-[10.5px] font-semibold text-slate-400">
+                        Nama Organisasi / Lembaga
+                      </span>
+                      <p className="font-bold text-slate-900 mt-0.5">
+                        {org.name || "-"}
+                      </p>
+                    </div>
 
-                  <div>
-                    <span className="text-[10.5px] font-semibold text-slate-400">
-                      Jenis Organisasi
-                    </span>
-                    <p className="font-semibold text-slate-800 mt-0.5">
-                      {applicant.organisasi.jenisOrganisasi}
-                    </p>
-                  </div>
+                    <div>
+                      <span className="text-[10.5px] font-semibold text-slate-400">
+                        Jenis Organisasi
+                      </span>
+                      <p className="font-semibold text-slate-800 mt-0.5">
+                        {org.organization_type || "-"}
+                      </p>
+                    </div>
 
-                  <div>
-                    <span className="text-[10.5px] font-semibold text-slate-400">
-                      Nomor & Tanggal Akta Pendirian
-                    </span>
-                    <p className="font-semibold text-slate-800 mt-0.5">
-                      {applicant.organisasi.nomorAktaPendirian} (
-                      {applicant.organisasi.tanggalPendirian})
-                    </p>
-                  </div>
+                    <div>
+                      <span className="text-[10.5px] font-semibold text-slate-400">
+                        Nomor & Tanggal Akta Pendirian
+                      </span>
+                      <p className="font-semibold text-slate-800 mt-0.5">
+                        {org.deed_number || "-"} (
+                        {formatDateIndonesian(org.established_on)})
+                      </p>
+                    </div>
 
-                  <div>
-                    <span className="text-[10.5px] font-semibold text-slate-400">
-                      Nomor SK Organisasi
-                    </span>
-                    <p className="font-semibold text-slate-800 mt-0.5">
-                      {applicant.organisasi.nomorSkOrganisasi || "-"}
-                    </p>
-                  </div>
+                    <div>
+                      <span className="text-[10.5px] font-semibold text-slate-400">
+                        Nomor SK / Registrasi Organisasi
+                      </span>
+                      <p className="font-semibold text-slate-800 mt-0.5">
+                        {org.registration_number || "-"}
+                      </p>
+                    </div>
 
-                  <div className="sm:col-span-2">
-                    <span className="text-[10.5px] font-semibold text-slate-400">
-                      Alamat Sekretariat
-                    </span>
-                    <p className="font-semibold text-slate-800 mt-0.5 flex items-start gap-1.5 leading-relaxed">
-                      <Landmark className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
-                      <span>{applicant.organisasi.alamatOrganisasi}</span>
-                    </p>
+                    <div className="sm:col-span-2">
+                      <span className="text-[10.5px] font-semibold text-slate-400">
+                        Alamat Sekretariat
+                      </span>
+                      <p className="font-semibold text-slate-800 mt-0.5 flex items-start gap-1.5 leading-relaxed">
+                        <Landmark className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+                        <span>{org.address || "-"}</span>
+                      </p>
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <p className="text-xs text-slate-500">
+                    Pemohon belum melengkapi profil legalitas organisasi.
+                  </p>
+                )}
               </section>
 
               {/* Bagian 3: Struktur Pengurus Inti */}
-              <section className="p-5 sm:p-6 space-y-4 bg-slate-50/40">
-                <div className="flex items-center gap-2">
-                  <Users2 className="w-4 h-4 text-app-primary" />
-                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-600">
-                    Struktur Pengurus Inti Lembaga
-                  </h3>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                  <div className="rounded-2xl bg-white border border-slate-200/80 p-3.5">
-                    <span className="text-[10px] font-bold uppercase text-app-primary">
-                      Ketua / Pimpinan
-                    </span>
-                    <p className="font-extrabold text-slate-900 mt-1">
-                      {applicant.organisasi.namaKetua}
-                    </p>
-                    <p className="text-[11px] text-slate-500 mt-0.5">
-                      {applicant.organisasi.nomorHpKetua}
-                    </p>
+              {org && (
+                <section className="p-5 sm:p-6 space-y-4 bg-slate-50/40">
+                  <div className="flex items-center gap-2">
+                    <Users2 className="w-4 h-4 text-app-primary" />
+                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-600">
+                      Struktur Pengurus Inti Lembaga
+                    </h3>
                   </div>
 
-                  <div className="rounded-2xl bg-white border border-slate-200/80 p-3.5">
-                    <span className="text-[10px] font-bold uppercase text-slate-400">
-                      Sekretaris
-                    </span>
-                    <p className="font-bold text-slate-900 mt-1">
-                      {applicant.organisasi.namaSekretaris}
-                    </p>
-                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                    <div className="rounded-2xl bg-white border border-slate-200/80 p-3.5">
+                      <span className="text-[10px] font-bold uppercase text-app-primary">
+                        Ketua / Pimpinan
+                      </span>
+                      <p className="font-extrabold text-slate-900 mt-1">
+                        {org.chair_name || "-"}
+                      </p>
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        {org.chair_phone || "-"}
+                      </p>
+                    </div>
 
-                  <div className="rounded-2xl bg-white border border-slate-200/80 p-3.5">
-                    <span className="text-[10px] font-bold uppercase text-slate-400">
-                      Bendahara
-                    </span>
-                    <p className="font-bold text-slate-900 mt-1">
-                      {applicant.organisasi.namaBendahara}
-                    </p>
+                    <div className="rounded-2xl bg-white border border-slate-200/80 p-3.5">
+                      <span className="text-[10px] font-bold uppercase text-slate-400">
+                        Sekretaris
+                      </span>
+                      <p className="font-bold text-slate-900 mt-1">
+                        {org.secretary_name || "-"}
+                      </p>
+                    </div>
+
+                    <div className="rounded-2xl bg-white border border-slate-200/80 p-3.5">
+                      <span className="text-[10px] font-bold uppercase text-slate-400">
+                        Bendahara
+                      </span>
+                      <p className="font-bold text-slate-900 mt-1">
+                        {org.treasurer_name || "-"}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              </section>
+                </section>
+              )}
             </div>
           )}
 
@@ -631,7 +626,7 @@ export default function AdminDetailPemohonPage() {
                   </div>
                   <div>
                     <h2 className="text-sm font-extrabold text-slate-900">
-                      Riwayat Pengajuan Hibah ({applicant.riwayat.length})
+                      Riwayat Pengajuan Hibah ({pengajuanList.length})
                     </h2>
                     <p className="text-[11px] text-slate-500">
                       Daftar proposal bantuan hibah yang pernah diajukan
@@ -641,13 +636,22 @@ export default function AdminDetailPemohonPage() {
               </div>
 
               <div className="divide-y divide-slate-100">
-                {applicant.riwayat.length === 0 ? (
+                {isLoadingPengajuan ? (
+                  <div className="p-10 text-center">
+                    <div className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500">
+                      <Loader2 className="w-4 h-4 animate-spin text-app-primary" />
+                      <span>Memuat riwayat pengajuan pemohon...</span>
+                    </div>
+                  </div>
+                ) : pengajuanList.length === 0 ? (
                   <div className="p-10 text-center text-xs text-slate-500">
                     Pemohon belum pernah mengajukan proposal hibah.
                   </div>
                 ) : (
-                  applicant.riwayat.map((prop) => {
-                    const meta = SUBMISSION_STATUS_META[prop.status];
+                  pengajuanList.map((prop) => {
+                    const meta =
+                      SUBMISSION_STATUS_META[prop.status] ??
+                      SUBMISSION_STATUS_META.menunggu_verifikasi;
 
                     return (
                       <div
@@ -657,7 +661,7 @@ export default function AdminDetailPemohonPage() {
                         <div className="space-y-1.5 min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="font-extrabold text-app-primary font-mono">
-                              {prop.nomor}
+                              {prop.submission_number}
                             </span>
                             <span
                               className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[10px] font-bold ${meta.badgeClass}`}
@@ -668,39 +672,32 @@ export default function AdminDetailPemohonPage() {
                               {meta.label}
                             </span>
                             <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold">
-                              TA {prop.tahun}
+                              TA {prop.fiscal_year}
                             </span>
                             <span className="inline-flex items-center gap-1 text-[10.5px] text-slate-400">
                               <Calendar className="w-3 h-3" />
-                              {prop.tanggal}
+                              {formatDateIndonesian(prop.submitted_at)}
                             </span>
                           </div>
 
                           <h3 className="text-sm font-extrabold text-slate-900 leading-snug">
-                            {prop.kegiatan}
+                            {prop.activity_name}
                           </h3>
 
                           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-600">
                             <span>
-                              Bidang:{" "}
+                              Lembaga:{" "}
                               <strong className="text-slate-800">
-                                {prop.bidang}
+                                {prop.organization_name}
                               </strong>
                             </span>
                             <span>
                               Usulan:{" "}
                               <strong className="text-app-primary">
-                                {prop.dana}
+                                {formatRupiah(prop.requested_amount)}
                               </strong>
                             </span>
                           </div>
-
-                          {prop.catatan && (
-                            <div className="flex items-start gap-1.5 pt-1 text-[11px] text-slate-600 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
-                              <ShieldCheck className="w-3.5 h-3.5 text-app-primary shrink-0 mt-0.5" />
-                              <span>{prop.catatan}</span>
-                            </div>
-                          )}
                         </div>
 
                         <div className="shrink-0 self-end sm:self-center">
