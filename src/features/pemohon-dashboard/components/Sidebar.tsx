@@ -76,7 +76,7 @@ export default function PemohonSidebar({
           label: "Notifikasi",
           href: "/dashboard/pemohon/notifikasi",
           icon: Bell,
-          badge: unreadNotifications > 0 ? unreadNotifications : undefined,
+          // badge: unreadNotifications > 0 ? unreadNotifications : undefined,
         },
       ],
     },

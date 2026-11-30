@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import {
   Menu,
   X,
@@ -18,7 +17,7 @@ import {
 } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuthUser } from "../contexts/SessionContext";
-import APP_CONFIG from "@/shared/global/app_config"; // Sesuaikan path import APP_CONFIG Anda
+import APP_CONFIG from "@/shared/global/app_config";
 
 interface NavItem {
   label: string;
@@ -49,6 +48,7 @@ export default function Navbar() {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("hero");
+  const [imgError, setImgError] = useState(false);
 
   const accountRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
@@ -57,11 +57,19 @@ export default function Navbar() {
   const { user, isAuthenticated, isLoading, setToggleUpdateAuth } =
     useAuthUser();
 
+  const rawPhotoUrl =
+    user?.profile?.profile_photo_url ||
+    (user as { profile_photo_url?: string } | null)?.profile_photo_url ||
+    null;
+
+  useEffect(() => {
+    setImgError(false);
+  }, [rawPhotoUrl]);
+
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 8);
 
-      // Deteksi section aktif berdasarkan posisi scroll
       const scrollPosition = window.scrollY + 120;
       for (let i = NAV_ITEMS.length - 1; i >= 0; i--) {
         const section = document.getElementById(NAV_ITEMS[i].sectionId);
@@ -77,7 +85,6 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Tutup dropdown akun saat klik di luar area menu
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -136,12 +143,14 @@ export default function Navbar() {
 
   const displayName = user?.full_name || "Pemohon";
   const displayEmail = user?.email || "";
-  const rawPhotoUrl = user?.profile?.profile_photo_url || null;
-  const displayAvatar = rawPhotoUrl
-    ? rawPhotoUrl.startsWith("http")
-      ? rawPhotoUrl
-      : `${APP_CONFIG.STORAGE_URL}${rawPhotoUrl.startsWith("/") ? "" : "/"}${rawPhotoUrl}`
-    : null;
+  const displayAvatar =
+    rawPhotoUrl && !imgError
+      ? rawPhotoUrl.startsWith("http") || rawPhotoUrl.startsWith("data:")
+        ? rawPhotoUrl
+        : `${APP_CONFIG.STORAGE_URL}${rawPhotoUrl}`
+      : null;
+
+  console.log(displayAvatar);
 
   const userInitials = displayName
     .trim()
@@ -161,7 +170,7 @@ export default function Navbar() {
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          {/* KIRI: Brand Identity (Scroll ke atas / #hero) */}
+          {/* KIRI: Brand Identity */}
           <a
             href="#hero"
             onClick={(e) => handleNavClick(e, "hero")}
@@ -185,7 +194,7 @@ export default function Navbar() {
             </div>
           </a>
 
-          {/* TENGAH: Menu Navigasi Desktop (Anchor Links ke Section) */}
+          {/* TENGAH: Menu Navigasi Desktop */}
           <nav className="hidden lg:flex items-center gap-1">
             {NAV_ITEMS.map((item) => {
               const active = activeSection === item.sectionId;
@@ -206,7 +215,7 @@ export default function Navbar() {
             })}
           </nav>
 
-          {/* KANAN: Profil User (jika sudah login) atau Tombol Login/Register */}
+          {/* KANAN: Profil User atau Tombol Login/Register */}
           <div className="hidden lg:flex items-center gap-1.5 shrink-0">
             {isLoading ? (
               <div className="h-9 w-36 rounded-full bg-slate-100 animate-pulse" />
@@ -224,13 +233,14 @@ export default function Navbar() {
                   }`}
                 >
                   {/* Avatar / Foto Profil */}
-                  <div className="relative w-7 h-7 rounded-full overflow-hidden bg-gradient-to-br from-app-primary to-app-primary-700 text-white flex items-center justify-center shrink-0 ring-2 ring-white shadow-2xs">
+                  <div className="relative w-7.5 h-7.5 rounded-full overflow-hidden bg-gradient-to-br from-app-primary to-app-primary-700 text-white flex items-center justify-center shrink-0 ring-2 ring-white shadow-2xs">
                     {displayAvatar ? (
-                      <Image
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
                         src={displayAvatar}
                         alt={displayName}
-                        fill
-                        className="object-cover"
+                        onError={() => setImgError(true)}
+                        className="w-full h-full object-cover"
                       />
                     ) : (
                       <span className="text-[10px] font-extrabold text-app-secondary-200">
@@ -252,14 +262,31 @@ export default function Navbar() {
 
                 {/* Dropdown Profil User */}
                 {isAccountOpen && (
-                  <div className="absolute right-0 mt-2 w-60 rounded-2xl bg-white shadow-xl shadow-slate-900/10 border border-slate-200/80 overflow-hidden z-50">
-                    <div className="px-4 py-3 bg-gradient-to-br from-app-primary-950 via-app-primary-900 to-app-primary text-white">
-                      <p className="text-xs font-extrabold text-white truncate">
-                        {displayName}
-                      </p>
-                      <p className="text-[10px] text-app-primary-200 truncate mt-0.5">
-                        {displayEmail}
-                      </p>
+                  <div className="absolute right-0 mt-2 w-64 rounded-2xl bg-white shadow-xl shadow-slate-900/10 border border-slate-200/80 overflow-hidden z-50">
+                    <div className="px-4 py-3.5 bg-gradient-to-br from-app-primary-950 via-app-primary-900 to-app-primary text-white flex items-center gap-3">
+                      <div className="relative w-10 h-10 rounded-full overflow-hidden bg-white/15 text-white flex items-center justify-center shrink-0 ring-2 ring-white/25">
+                        {displayAvatar ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={displayAvatar}
+                            alt={displayName}
+                            onError={() => setImgError(true)}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <span className="text-xs font-extrabold text-app-secondary-200">
+                            {userInitials}
+                          </span>
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-extrabold text-white truncate">
+                          {displayName}
+                        </p>
+                        <p className="text-[10px] text-app-primary-200 truncate mt-0.5">
+                          {displayEmail}
+                        </p>
+                      </div>
                     </div>
 
                     <div className="p-1.5 space-y-0.5">
@@ -375,11 +402,12 @@ export default function Navbar() {
                 <div className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
                   <div className="relative w-9 h-9 rounded-full overflow-hidden bg-gradient-to-br from-app-primary to-app-primary-700 text-white flex items-center justify-center shrink-0">
                     {displayAvatar ? (
-                      <Image
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
                         src={displayAvatar}
                         alt={displayName}
-                        fill
-                        className="object-cover"
+                        onError={() => setImgError(true)}
+                        className="w-full h-full object-cover"
                       />
                     ) : (
                       <span className="text-xs font-extrabold text-app-secondary-200">

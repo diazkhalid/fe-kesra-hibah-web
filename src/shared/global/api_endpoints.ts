@@ -14,6 +14,7 @@ const API_ENDPOINT = {
     },
   },
   PEMOHON: {
+    DASHBOARD: `${baseUrl}/pemohon/dashboard`,
     PROFILE: {
       GET_BY_AUTH: `${baseUrl}/pemohon/profile`,
       UPDATE: `${baseUrl}/pemohon/profile`,
@@ -30,6 +31,7 @@ const API_ENDPOINT = {
     },
   },
   ADMIN: {
+    DASHBOARD: `${baseUrl}/admin/dashboard`,
     PENGAJUAN: {
       INDEX: `${baseUrl}/admin/submissions`,
       DETAIL: (id: string) => `${baseUrl}/admin/submissions/${id}`,

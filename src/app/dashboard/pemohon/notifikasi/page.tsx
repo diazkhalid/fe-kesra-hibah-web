@@ -3,7 +3,6 @@
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import {
-  Bell,
   CheckCheck,
   Trash2,
   CheckCircle2,
@@ -17,6 +16,8 @@ import {
   BellOff,
   FileText,
   X,
+  FolderKanban,
+  PlusCircle,
 } from "lucide-react";
 
 type NotificationCategory = "terverifikasi" | "menunggu" | "ditolak" | "sistem";
@@ -68,6 +69,7 @@ const CATEGORY_META: Record<
   },
 };
 
+/*
 const INITIAL_NOTIFICATIONS: NotificationItem[] = [
   {
     id: "notif-01",
@@ -128,13 +130,12 @@ const INITIAL_NOTIFICATIONS: NotificationItem[] = [
     isUnread: false,
   },
 ];
+*/
 
 type FilterTab = "all" | "unread" | "verifikasi" | "sistem";
 
 export default function NotifikasiPemohonPage() {
-  const [notifications, setNotifications] = useState<NotificationItem[]>(
-    INITIAL_NOTIFICATIONS,
-  );
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [activeTab, setActiveTab] = useState<FilterTab>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -213,6 +214,8 @@ export default function NotifikasiPemohonPage() {
     showToast("Seluruh notifikasi yang sudah dibaca berhasil dibersihkan.");
   };
 
+  const isFiltering = Boolean(searchQuery.trim() || activeTab !== "all");
+
   return (
     <div className="space-y-6 pb-10">
       {/* =====================================================================
@@ -251,29 +254,31 @@ export default function NotifikasiPemohonPage() {
           </p>
         </div>
 
-        {/* Tombol Aksi Massal */}
-        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-          <button
-            type="button"
-            onClick={handleMarkAllRead}
-            disabled={unreadCount === 0}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-app-primary-50 hover:border-app-primary-200 text-slate-700 hover:text-app-primary disabled:opacity-45 text-xs font-bold transition-colors cursor-pointer disabled:cursor-not-allowed"
-          >
-            <CheckCheck className="w-3.5 h-3.5 text-app-primary" />
-            <span>Tandai Semua Dibaca</span>
-          </button>
-
-          {readCount > 0 && (
+        {/* Tombol Aksi Massal (muncul saat ada data notifikasi) */}
+        {notifications.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
             <button
               type="button"
-              onClick={handleClearRead}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-red-50 hover:border-red-200 text-slate-600 hover:text-red-600 text-xs font-semibold transition-colors cursor-pointer"
+              onClick={handleMarkAllRead}
+              disabled={unreadCount === 0}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-app-primary-50 hover:border-app-primary-200 text-slate-700 hover:text-app-primary disabled:opacity-45 text-xs font-bold transition-colors cursor-pointer disabled:cursor-not-allowed"
             >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span>Hapus yang Dibaca</span>
+              <CheckCheck className="w-3.5 h-3.5 text-app-primary" />
+              <span>Tandai Semua Dibaca</span>
             </button>
-          )}
-        </div>
+
+            {readCount > 0 && (
+              <button
+                type="button"
+                onClick={handleClearRead}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-red-50 hover:border-red-200 text-slate-600 hover:text-red-600 text-xs font-semibold transition-colors cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Hapus yang Dibaca</span>
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Notifikasi Toast */}
@@ -364,33 +369,61 @@ export default function NotifikasiPemohonPage() {
       </div>
 
       {/* =====================================================================
-          3. DAFTAR NOTIFIKASI
+          3. DAFTAR NOTIFIKASI / EMPTY STATE HANDLER
       ====================================================================== */}
       {filteredNotifications.length === 0 ? (
-        <section className="rounded-3xl bg-white border border-slate-200/80 p-10 sm:p-14 text-center shadow-2xs">
-          <div className="mx-auto w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3.5">
-            <BellOff className="w-7 h-7 stroke-[1.8]" />
+        <section
+          aria-label="Notifikasi Kosong"
+          className="rounded-3xl bg-white border border-dashed border-slate-200 p-10 sm:p-16 text-center shadow-2xs"
+        >
+          <div className="mx-auto w-14 h-14 rounded-2xl bg-app-primary-50 border border-app-primary-100 text-app-primary flex items-center justify-center mb-4">
+            <BellOff className="w-6 h-6 stroke-[2]" />
           </div>
+
           <h2 className="text-sm sm:text-base font-extrabold text-slate-900">
-            Tidak Ada Notifikasi
+            {isFiltering
+              ? "Notifikasi Tidak Ditemukan"
+              : "Belum Ada Notifikasi Masuk"}
           </h2>
-          <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1 leading-relaxed">
-            {searchQuery || activeTab !== "all"
-              ? "Tidak ditemukan notifikasi yang sesuai dengan filter atau kata kunci pencarian Anda."
-              : "Belum ada pemberitahuan baru untuk akun Anda saat ini."}
+
+          <p className="text-xs text-slate-500 max-w-md mx-auto mt-1.5 leading-relaxed">
+            {isFiltering
+              ? "Tidak ditemukan pemberitahuan yang sesuai dengan filter atau kata kunci pencarian Anda."
+              : "Seluruh pembaruan status pengajuan hibah, hasil verifikasi berkas, serta pengumuman resmi dari Bagian Kesra akan tampil di sini."}
           </p>
-          {(searchQuery || activeTab !== "all") && (
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab("all");
-                setSearchQuery("");
-              }}
-              className="mt-4 px-4 py-2 rounded-xl bg-app-primary-50 text-app-primary text-xs font-bold hover:bg-app-primary hover:text-white transition-colors cursor-pointer"
-            >
-              Tampilkan Semua Notifikasi
-            </button>
-          )}
+
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+            {isFiltering ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab("all");
+                  setSearchQuery("");
+                }}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-app-primary hover:bg-app-primary-800 text-white text-xs font-bold transition-colors cursor-pointer"
+              >
+                <span>Tampilkan Semua Notifikasi</span>
+              </button>
+            ) : (
+              <>
+                <Link
+                  href="/dashboard/pemohon/riwayat-pengajuan"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors"
+                >
+                  <FolderKanban className="w-3.5 h-3.5 text-app-primary" />
+                  <span>Riwayat Pengajuan</span>
+                </Link>
+
+                <Link
+                  href="/dashboard/pemohon/pengajuan/buat"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-app-primary hover:bg-app-primary-800 text-white text-xs font-bold shadow-2xs transition-colors"
+                >
+                  <PlusCircle className="w-3.5 h-3.5 text-app-secondary" />
+                  <span>Ajukan Hibah Baru</span>
+                </Link>
+              </>
+            )}
+          </div>
         </section>
       ) : (
         <section aria-label="Daftar Notifikasi" className="space-y-3">

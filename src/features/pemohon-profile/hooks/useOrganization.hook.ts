@@ -2,12 +2,18 @@ import { useState, useCallback } from "react";
 import {
   pemohonGetOrganization,
   pemohonUpsertOrganization,
-} from "../services/organization.service"; // Sesuaikan path import jika berbeda
+} from "../services/organization.service";
 import {
   PemohonOrganizationData,
   PemohonUpsertOrganizationDto,
 } from "../types/organization.type";
 import { useToast } from "@/shared/contexts/ToastContext";
+
+interface OrganizationApiResponse {
+  success?: boolean;
+  message?: string;
+  data?: PemohonOrganizationData | null;
+}
 
 export function usePemohonOrganization() {
   const [organization, setOrganization] =
@@ -38,8 +44,7 @@ export function usePemohonOrganization() {
     try {
       const result = await pemohonGetOrganization(token);
 
-      if (result.status !== 200) {
-        // Jika 404 (pemohon belum mengisi data lembaga), jangan dianggap error fatal
+      if (result.status !== 200 || !("data" in result)) {
         if (result.status === 404) {
           setOrganization(null);
           return null;
@@ -59,8 +64,14 @@ export function usePemohonOrganization() {
       }
 
       clearError();
+      const body = result.data as
+        | OrganizationApiResponse
+        | PemohonOrganizationData;
       const orgData: PemohonOrganizationData | null =
-        "data" in result ? (result.data?.data ?? result.data ?? null) : null;
+        body && typeof body === "object" && "data" in body
+          ? (body.data ?? null)
+          : ((body as PemohonOrganizationData) ?? null);
+
       setOrganization(orgData);
       return orgData;
     } finally {
@@ -97,16 +108,22 @@ export function usePemohonOrganization() {
       clearError();
       addToast("Data lembaga berhasil disimpan!", "success");
 
-      // Perbarui state organization setelah upsert berhasil
-      const savedData: PemohonOrganizationData | null =
-        "data" in result ? (result.data?.data ?? result.data ?? null) : null;
+      if ("data" in result) {
+        const body = result.data as
+          | OrganizationApiResponse
+          | PemohonOrganizationData;
+        const savedData: PemohonOrganizationData | null =
+          body && typeof body === "object" && "data" in body
+            ? (body.data ?? null)
+            : ((body as PemohonOrganizationData) ?? null);
 
-      if (savedData && typeof savedData === "object" && "id" in savedData) {
-        setOrganization(savedData);
-      } else {
-        await fetchOrganization();
+        if (savedData && typeof savedData === "object" && "id" in savedData) {
+          setOrganization(savedData);
+          return true;
+        }
       }
 
+      await fetchOrganization();
       return true;
     } finally {
       setIsSaving(false);

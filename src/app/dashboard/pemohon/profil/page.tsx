@@ -2,21 +2,16 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import {
   User,
   Building2,
-  LockKeyhole,
   Camera,
   CheckCircle2,
   Save,
   ChevronRight,
-  ShieldCheck,
   Mail,
   Phone,
   MapPin,
-  Eye,
-  EyeOff,
   AlertCircle,
   Loader2,
   BadgeCheck,
@@ -25,9 +20,9 @@ import {
 import { useAuthUser } from "@/shared/contexts/SessionContext";
 import { usePemohonProfile } from "@/features/pemohon-profile/hooks/useProfile.hook";
 import { usePemohonOrganization } from "@/features/pemohon-profile/hooks/useOrganization.hook";
-import APP_CONFIG from "@/shared/global/app_config"; // Sesuaikan path import APP_CONFIG Anda
+import APP_CONFIG from "@/shared/global/app_config";
 
-type ProfileTab = "pribadi" | "organisasi" | "keamanan";
+type ProfileTab = "pribadi" | "organisasi";
 
 export default function ProfilPemohonPage() {
   const avatarInputRef = useRef<HTMLInputElement | null>(null);
@@ -57,7 +52,7 @@ export default function ProfilPemohonPage() {
 
   const [activeTab, setActiveTab] = useState<ProfileTab>("pribadi");
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
-  const [isSavingPassword, setIsSavingPassword] = useState(false);
+  const [avatarImgError, setAvatarImgError] = useState<boolean>(false);
   const [toastBanner, setToastBanner] = useState<{
     type: "success" | "error";
     message: string;
@@ -87,18 +82,6 @@ export default function ProfilPemohonPage() {
     nomorHpKetua: "",
     namaSekretaris: "",
     namaBendahara: "",
-  });
-
-  // 3. State Keamanan / Ubah Password
-  const [passwordForm, setPasswordForm] = useState({
-    currentPassword: "",
-    newPassword: "",
-    confirmPassword: "",
-  });
-  const [showPass, setShowPass] = useState({
-    current: false,
-    new: false,
-    confirm: false,
   });
 
   // Fetch data awal saat halaman dimuat
@@ -154,6 +137,13 @@ export default function ProfilPemohonPage() {
       }
     };
   }, [avatarPreview]);
+
+  const rawPhotoUrl =
+    profile?.profile_photo_url || user?.profile?.profile_photo_url || null;
+
+  useEffect(() => {
+    setAvatarImgError(false);
+  }, [rawPhotoUrl, avatarPreview]);
 
   const showToast = (type: "success" | "error", message: string) => {
     setToastBanner({ type, message });
@@ -259,50 +249,18 @@ export default function ProfilPemohonPage() {
     }
   };
 
-  // Handler Ubah Password
-  const handleUpdatePassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!passwordForm.currentPassword) {
-      showToast("error", "Masukkan kata sandi saat ini terlebih dahulu.");
-      return;
-    }
-    if (passwordForm.newPassword.length < 8) {
-      showToast("error", "Kata sandi baru minimal terdiri dari 8 karakter.");
-      return;
-    }
-    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      showToast("error", "Konfirmasi kata sandi baru tidak cocok.");
-      return;
-    }
-
-    setIsSavingPassword(true);
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 800));
-      setPasswordForm({
-        currentPassword: "",
-        newPassword: "",
-        confirmPassword: "",
-      });
-      showToast("success", "Kata sandi akun Anda berhasil diperbarui.");
-    } finally {
-      setIsSavingPassword(false);
-    }
-  };
-
   const displayName =
     personalData.namaLengkap ||
     profile?.full_name ||
     user?.full_name ||
     (isLoadingProfile ? "Memuat..." : "Pemohon");
 
-  const rawPhotoUrl =
-    profile?.profile_photo_url || user?.profile?.profile_photo_url || null;
-
-  const resolvedPhotoUrl = rawPhotoUrl
-    ? rawPhotoUrl.startsWith("http")
-      ? rawPhotoUrl
-      : `${APP_CONFIG.STORAGE_URL}${rawPhotoUrl.startsWith("/") ? "" : "/"}${rawPhotoUrl}`
-    : null;
+  const resolvedPhotoUrl =
+    rawPhotoUrl && !avatarImgError
+      ? rawPhotoUrl.startsWith("http") || rawPhotoUrl.startsWith("data:")
+        ? rawPhotoUrl
+        : `${APP_CONFIG.STORAGE_URL}${rawPhotoUrl.startsWith("/") ? "" : "/"}${rawPhotoUrl}`
+      : null;
 
   const displayAvatar = avatarPreview || resolvedPhotoUrl;
 
@@ -324,23 +282,6 @@ export default function ProfilPemohonPage() {
     (activeTab === "pribadi" && profileError) ||
     (activeTab === "organisasi" && orgError) ||
     null;
-
-  // Indikator kekuatan password
-  const getPasswordStrength = (pwd: string) => {
-    if (!pwd) return { label: "", color: "bg-slate-200", width: "0%" };
-    let score = 0;
-    if (pwd.length >= 8) score++;
-    if (/[A-Z]/.test(pwd) && /[a-z]/.test(pwd)) score++;
-    if (/\d/.test(pwd) || /[^A-Za-z0-9]/.test(pwd)) score++;
-
-    if (score === 1)
-      return { label: "Lemah", color: "bg-red-500", width: "33%" };
-    if (score === 2)
-      return { label: "Sedang", color: "bg-amber-500", width: "66%" };
-    return { label: "Kuat", color: "bg-emerald-500", width: "100%" };
-  };
-
-  const pwdStrength = getPasswordStrength(passwordForm.newPassword);
 
   return (
     <div className="space-y-6 pb-10">
@@ -366,8 +307,7 @@ export default function ProfilPemohonPage() {
           Profil Saya
         </h1>
         <p className="text-xs text-slate-500">
-          Kelola informasi akun pemohon, legalitas organisasi/lembaga, dan
-          keamanan kata sandi Anda.
+          Kelola informasi akun pemohon dan legalitas organisasi/lembaga Anda.
         </p>
       </div>
 
@@ -412,11 +352,12 @@ export default function ProfilPemohonPage() {
               <div className="flex items-end justify-between">
                 <div className="relative w-20 h-20 rounded-2xl overflow-hidden bg-gradient-to-br from-app-primary to-app-primary-800 text-white flex items-center justify-center ring-4 ring-white shadow-md">
                   {displayAvatar ? (
-                    <Image
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
                       src={displayAvatar}
                       alt={displayName}
-                      fill
-                      className="object-cover"
+                      onError={() => setAvatarImgError(true)}
+                      className="w-full h-full object-cover"
                     />
                   ) : (
                     <span className="text-xl font-extrabold text-app-secondary-200">
@@ -486,8 +427,8 @@ export default function ProfilPemohonPage() {
                 <div className="flex items-start gap-2.5 text-slate-600">
                   <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
                   <span className="text-[11px] leading-relaxed">
-                    {orgData.alamatOrganisasi ||
-                      personalData.alamatLengkap ||
+                    {personalData.alamatLengkap ||
+                      orgData.alamatOrganisasi ||
                       "Alamat belum dilengkapi"}
                   </span>
                 </div>
@@ -979,171 +920,6 @@ export default function ProfilPemohonPage() {
                     <Save className="w-3.5 h-3.5 text-app-secondary" />
                   )}
                   <span>Simpan Profil Lembaga</span>
-                </button>
-              </div>
-            </form>
-          )}
-
-          {/* =================================================================
-              TAB 3: KEAMANAN & UBAH KATA SANDI
-          ================================================================== */}
-          {activeTab === "keamanan" && (
-            <form
-              onSubmit={handleUpdatePassword}
-              className="rounded-2xl bg-white border border-slate-200/80 shadow-2xs overflow-hidden"
-            >
-              <div className="px-5 py-4 bg-slate-50/80 border-b border-slate-100">
-                <h2 className="text-sm font-extrabold text-slate-900">
-                  Keamanan Akun & Kata Sandi
-                </h2>
-                <p className="text-[11px] text-slate-500 mt-0.5">
-                  Gunakan kombinasi huruf besar, huruf kecil, dan angka minimal
-                  8 karakter untuk menjaga keamanan akun.
-                </p>
-              </div>
-
-              <div className="p-5 sm:p-6 space-y-4 max-w-lg">
-                {/* Kata Sandi Saat Ini */}
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-bold text-slate-700">
-                    Kata Sandi Saat Ini <span className="text-red-500">*</span>
-                  </label>
-                  <div className="relative">
-                    <input
-                      type={showPass.current ? "text" : "password"}
-                      value={passwordForm.currentPassword}
-                      onChange={(e) =>
-                        setPasswordForm({
-                          ...passwordForm,
-                          currentPassword: e.target.value,
-                        })
-                      }
-                      placeholder="Masukkan kata sandi saat ini"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50/60 pl-3.5 pr-10 py-2.5 text-xs text-slate-900 focus:bg-white focus:border-app-primary focus:outline-none focus:ring-3 focus:ring-app-primary/15"
-                    />
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setShowPass({ ...showPass, current: !showPass.current })
-                      }
-                      className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600 cursor-pointer"
-                    >
-                      {showPass.current ? (
-                        <EyeOff className="w-4 h-4" />
-                      ) : (
-                        <Eye className="w-4 h-4" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                {/* Kata Sandi Baru */}
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-bold text-slate-700">
-                    Kata Sandi Baru <span className="text-red-500">*</span>
-                  </label>
-                  <div className="relative">
-                    <input
-                      type={showPass.new ? "text" : "password"}
-                      value={passwordForm.newPassword}
-                      onChange={(e) =>
-                        setPasswordForm({
-                          ...passwordForm,
-                          newPassword: e.target.value,
-                        })
-                      }
-                      placeholder="Minimal 8 karakter"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50/60 pl-3.5 pr-10 py-2.5 text-xs text-slate-900 focus:bg-white focus:border-app-primary focus:outline-none focus:ring-3 focus:ring-app-primary/15"
-                    />
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setShowPass({ ...showPass, new: !showPass.new })
-                      }
-                      className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600 cursor-pointer"
-                    >
-                      {showPass.new ? (
-                        <EyeOff className="w-4 h-4" />
-                      ) : (
-                        <Eye className="w-4 h-4" />
-                      )}
-                    </button>
-                  </div>
-
-                  {/* Meter Kekuatan Kata Sandi */}
-                  {passwordForm.newPassword && (
-                    <div className="space-y-1 pt-1">
-                      <div className="flex items-center justify-between text-[10px]">
-                        <span className="text-slate-400">
-                          Kekuatan Kata Sandi
-                        </span>
-                        <span className="font-bold text-slate-700">
-                          {pwdStrength.label}
-                        </span>
-                      </div>
-                      <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
-                        <div
-                          className={`h-full rounded-full transition-all duration-300 ${pwdStrength.color}`}
-                          style={{ width: pwdStrength.width }}
-                        />
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Konfirmasi Kata Sandi Baru */}
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-bold text-slate-700">
-                    Konfirmasi Kata Sandi Baru{" "}
-                    <span className="text-red-500">*</span>
-                  </label>
-                  <div className="relative">
-                    <input
-                      type={showPass.confirm ? "text" : "password"}
-                      value={passwordForm.confirmPassword}
-                      onChange={(e) =>
-                        setPasswordForm({
-                          ...passwordForm,
-                          confirmPassword: e.target.value,
-                        })
-                      }
-                      placeholder="Ulangi kata sandi baru"
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50/60 pl-3.5 pr-10 py-2.5 text-xs text-slate-900 focus:bg-white focus:border-app-primary focus:outline-none focus:ring-3 focus:ring-app-primary/15"
-                    />
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setShowPass({ ...showPass, confirm: !showPass.confirm })
-                      }
-                      className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600 cursor-pointer"
-                    >
-                      {showPass.confirm ? (
-                        <EyeOff className="w-4 h-4" />
-                      ) : (
-                        <Eye className="w-4 h-4" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div className="px-5 py-3.5 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
-                  <ShieldCheck className="w-4 h-4 text-app-primary shrink-0" />
-                  <span>Enkripsi sesi akun aktif</span>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={isSavingPassword}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-app-primary hover:bg-app-primary-800 disabled:opacity-60 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
-                >
-                  {isSavingPassword ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin text-app-secondary" />
-                  ) : (
-                    <LockKeyhole className="w-3.5 h-3.5 text-app-secondary" />
-                  )}
-                  <span>Perbarui Kata Sandi</span>
                 </button>
               </div>
             </form>

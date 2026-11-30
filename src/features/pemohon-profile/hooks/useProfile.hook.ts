@@ -3,7 +3,7 @@ import {
   pemohonGetProfile,
   pemohonUpdateProfile,
   pemohonUpdateProfilePhoto,
-} from "../services/profile.service"; // Sesuaikan path import jika berbeda
+} from "../services/profile.service";
 import {
   PemohonProfileData,
   PemohonUpdateProfileDto,
@@ -11,6 +11,12 @@ import {
 } from "../types/profile.type";
 import { useToast } from "@/shared/contexts/ToastContext";
 import { useAuthUser } from "@/shared/contexts/SessionContext";
+
+interface ProfileApiResponse {
+  success?: boolean;
+  message?: string;
+  data?: PemohonProfileData;
+}
 
 export function usePemohonProfile() {
   const [profile, setProfile] = useState<PemohonProfileData | null>(null);
@@ -42,7 +48,7 @@ export function usePemohonProfile() {
     try {
       const result = await pemohonGetProfile(token);
 
-      if (result.status !== 200) {
+      if (result.status !== 200 || !("data" in result)) {
         if (
           result.status >= 400 &&
           result.status <= 499 &&
@@ -56,8 +62,12 @@ export function usePemohonProfile() {
       }
 
       clearError();
-      const profileData: PemohonProfileData =
-        "data" in result ? (result.data?.data ?? result.data) : null;
+      const body = result.data as ProfileApiResponse | PemohonProfileData;
+      const profileData: PemohonProfileData | null =
+        body && typeof body === "object" && "data" in body
+          ? (body.data ?? null)
+          : ((body as PemohonProfileData) ?? null);
+
       setProfile(profileData);
       return profileData;
     } finally {
@@ -94,7 +104,6 @@ export function usePemohonProfile() {
       clearError();
       addToast("Profil berhasil diperbarui!", "success");
 
-      // Refresh data profil lokal & sesi navbar
       await fetchProfile();
       setToggleUpdateAuth((prev) => !prev);
       return true;
@@ -132,7 +141,6 @@ export function usePemohonProfile() {
       clearError();
       addToast("Foto profil berhasil diperbarui!", "success");
 
-      // Refresh data profil lokal & foto di navbar
       await fetchProfile();
       setToggleUpdateAuth((prev) => !prev);
       return true;
