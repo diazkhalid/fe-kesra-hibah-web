@@ -31,12 +31,14 @@ import {
   AlertCircle,
   Loader2,
   History,
+  Printer,
 } from "lucide-react";
 import {
   GrantApplicationDocument,
   GrantApplicationStatus,
 } from "@/features/pemohon-pengajuan/types/pengajuan.type";
 import APP_CONFIG from "@/shared/global/app_config";
+import { useToast } from "@/shared/contexts/ToastContext";
 import { useAdminPengajuan } from "@/features/admin-pengajuan/hooks/usePengajuan.hook";
 
 const STATUS_META: Record<
@@ -127,6 +129,7 @@ function resolveFileUrl(rawUrl?: string | null): string {
 export default function AdminDetailPengajuanPage() {
   const params = useParams();
   const router = useRouter();
+  const { addToast } = useToast();
   const idParam = typeof params?.id === "string" ? params.id : "";
 
   const {
@@ -140,6 +143,7 @@ export default function AdminDetailPengajuanPage() {
   } = useAdminPengajuan();
 
   const [activeDocId, setActiveDocId] = useState<string>("");
+  const [isPrintingReport, setIsPrintingReport] = useState<boolean>(false);
 
   // State Form Verifikasi Inline
   const [verifyDecision, setVerifyDecision] = useState<
@@ -233,6 +237,7 @@ export default function AdminDetailPengajuanPage() {
   }
 
   const detail = detailPengajuan;
+  const isVerified = detail.status === "terverifikasi";
   const statusInfo =
     STATUS_META[detail.status] ?? STATUS_META.menunggu_verifikasi;
   const submittedDateTime = formatDateTime(detail.submitted_at);
@@ -278,10 +283,60 @@ export default function AdminDetailPengajuanPage() {
     });
   };
 
+  const handlePrintVerifiedReport = async () => {
+    if (!detailPengajuan || isPrintingReport) return;
+
+    setIsPrintingReport(true);
+    try {
+      const response = await fetch("/api/export/laporan-detail-hibah", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          detail: detailPengajuan,
+        }),
+      });
+
+      if (!response.ok) {
+        const errJson = await response.json().catch(() => ({}));
+        throw new Error(
+          errJson.message || "Gagal mencetak laporan detail PDF.",
+        );
+      }
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute(
+        "download",
+        `Lembar_Verifikasi_Hibah_${detailPengajuan.submission_number}.pdf`,
+      );
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+
+      addToast(
+        `Laporan ${detailPengajuan.submission_number} berhasil dicetak.`,
+        "success",
+      );
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Terjadi kesalahan saat mencetak laporan.";
+      addToast(message, "error");
+    } finally {
+      setIsPrintingReport(false);
+    }
+  };
+
   return (
     <div className="space-y-6 pb-16">
       {/* =====================================================================
-          1. TOP BREADCRUMB & KEMBALI
+          1. TOP BREADCRUMB, CETAK LAPORAN (JIKA TERVERIFIKASI) & KEMBALI
       ====================================================================== */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <nav
@@ -307,14 +362,37 @@ export default function AdminDetailPengajuanPage() {
           </span>
         </nav>
 
-        <button
-          type="button"
-          onClick={() => router.push("/dashboard/admin/data-pengajuan")}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-2xs transition-colors cursor-pointer self-start sm:self-auto"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Kembali ke Daftar Pengajuan</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+          {isVerified && (
+            <button
+              type="button"
+              disabled={isPrintingReport}
+              onClick={handlePrintVerifiedReport}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-app-primary hover:bg-app-primary-800 disabled:opacity-60 text-white text-xs font-bold shadow-2xs transition-colors cursor-pointer"
+            >
+              {isPrintingReport ? (
+                <>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-app-secondary" />
+                  <span>Menyiapkan Laporan...</span>
+                </>
+              ) : (
+                <>
+                  <Printer className="w-3.5 h-3.5 text-app-secondary" />
+                  <span>Cetak Laporan</span>
+                </>
+              )}
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => router.push("/dashboard/admin/data-pengajuan")}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-2xs transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Kembali ke Daftar Pengajuan</span>
+          </button>
+        </div>
       </div>
 
       {/* Banner Error API */}
@@ -1130,7 +1208,7 @@ export default function AdminDetailPengajuanPage() {
                       <div className="flex items-center justify-between gap-2">
                         <span
                           className={`font-extrabold ${
-                            isApproved ? "text-emerald-700" : "text-rose-700"
+                            isApproved ? "text-emerald-700" : "text-red-700"
                           }`}
                         >
                           {isApproved ? "Terverifikasi" : "Ditolak"}

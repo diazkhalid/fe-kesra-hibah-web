@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>
+      Lembar Hasil Verifikasi Pengajuan Hibah - {{submission_number}}
+    </title>
+    <style>
+      @page {
+        size: A4 portrait;
+        margin: 12mm 14mm 14mm 14mm;
+      }
+
+      body {
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        font-size: 9.5px;
+        color: #1e293b;
+        line-height: 1.42;
+        margin: 0;
+        padding: 0;
+      }
+
+      /* KOP SURAT DINAS */
+      .kop-wrapper {
+        position: relative;
+        padding-bottom: 8px;
+        margin-bottom: 12px;
+      }
+
+      .kop-container {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+
+      .kop-logo-box {
+        position: absolute;
+        left: 6px;
+        top: 0px;
+        width: 65px;
+        text-align: center;
+        z-index: 10;
+      }
+
+      .kop-logo {
+        width: 48px;
+        height: auto;
+      }
+
+      .kop-text {
+        width: 100%;
+        padding-left: 72px;
+        padding-right: 12px;
+      }
+
+      .kop-text .pemda {
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 1.4px;
+        color: #334155;
+        text-transform: uppercase;
+        margin: 0;
+      }
+
+      .kop-text .dinas {
+        font-size: 13.5px;
+        font-weight: 800;
+        letter-spacing: 0.8px;
+        color: #0f172a;
+        text-transform: uppercase;
+        margin: 2px 0;
+      }
+
+      .kop-text .alamat {
+        font-size: 8px;
+        color: #64748b;
+      }
+
+      .garis-kop-tebal {
+        border-top: 3px solid #0f172a;
+        margin-top: 6px;
+      }
+      .garis-kop-tipis {
+        border-top: 1px solid #0f172a;
+        margin-top: 2px;
+      }
+
+      /* JUDUL DOKUMEN */
+      .judul-laporan {
+        text-align: center;
+        margin: 12px 0 12px 0;
+      }
+
+      .judul-laporan h2 {
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        color: #0f172a;
+        text-transform: uppercase;
+        margin: 0;
+      }
+
+      .judul-laporan p {
+        font-size: 8.5px;
+        color: #475569;
+        margin: 3px 0 0 0;
+      }
+
+      /* BANNER NOMOR & STATUS */
+      .header-meta-box {
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-left: 4px solid #0f766e;
+        border-radius: 5px;
+        padding: 8px 10px;
+        margin-bottom: 10px;
+      }
+
+      .meta-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .meta-table td {
+        border: none;
+        padding: 2.5px 4px;
+        font-size: 9px;
+        vertical-align: middle;
+      }
+
+      /* SECTION TITLE */
+      .section-header {
+        background-color: #0f766e;
+        color: #ffffff;
+        font-size: 9px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        padding: 5px 9px;
+        border-radius: 4px 4px 0 0;
+        margin-top: 10px;
+      }
+
+      .section-header span.accent {
+        color: #fde047;
+        margin-right: 4px;
+      }
+
+      /* TABEL KEY-VALUE DETAIL */
+      table.kv-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 8px;
+      }
+
+      table.kv-table td {
+        border: 1px solid #cbd5e1;
+        padding: 5px 8px;
+        vertical-align: top;
+        font-size: 9px;
+      }
+
+      table.kv-table td.label {
+        background-color: #f8fafc;
+        color: #475569;
+        font-weight: 700;
+        width: 22%;
+      }
+
+      table.kv-table td.val {
+        color: #0f172a;
+        width: 28%;
+      }
+
+      /* TABEL DOKUMEN & RIWAYAT */
+      table.data-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 10px;
+      }
+
+      table.data-table th,
+      table.data-table td {
+        border: 1px solid #cbd5e1;
+        padding: 5px 7px;
+        vertical-align: middle;
+        font-size: 8.5px;
+      }
+
+      table.data-table th {
+        background-color: #f1f5f9;
+        color: #0f766e;
+        font-weight: 800;
+        text-transform: uppercase;
+        font-size: 8px;
+      }
+
+      table.data-table tbody tr:nth-child(even) {
+        background-color: #f8fafc;
+      }
+
+      .center {
+        text-align: center;
+      }
+      .bold {
+        font-weight: 700;
+      }
+      .mono {
+        font-family: monospace;
+      }
+
+      /* STATUS PILLS */
+      .status-pill {
+        display: inline-block;
+        padding: 2px 7px;
+        border-radius: 999px;
+        font-size: 8px;
+        font-weight: 700;
+        border: 1px solid #cbd5e1;
+      }
+      .status-verified {
+        background-color: #ecfdf5;
+        border-color: #a7f3d0;
+        color: #047857;
+      }
+      .status-waiting {
+        background-color: #fffbeb;
+        border-color: #fde68a;
+        color: #92400e;
+      }
+      .status-rejected {
+        background-color: #fff1f2;
+        border-color: #fecdd3;
+        color: #be123c;
+      }
+      .status-default {
+        background-color: #f1f5f9;
+        border-color: #cbd5e1;
+        color: #334155;
+      }
+
+      /* KOTAK CATATAN RESMI */
+      .note-box {
+        background-color: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        border-left: 4px solid #059669;
+        border-radius: 4px;
+        padding: 7px 10px;
+        margin: 8px 0 10px 0;
+        font-size: 8.8px;
+      }
+
+      /* TANDA TANGAN */
+      .ttd-container {
+        width: 100%;
+        margin-top: 14px;
+        page-break-inside: avoid;
+      }
+
+      .ttd-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .ttd-table td {
+        border: none;
+        vertical-align: top;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- KOP SURAT DINAS -->
+    <div class="kop-wrapper">
+      <div class="kop-container">
+        <div class="kop-logo-box">
+          <img src="{{logo}}" class="kop-logo" alt="Logo Pemda" />
+        </div>
+        <div class="kop-text">
+          <p class="pemda">PEMERINTAH KABUPATEN SUMBAWA</p>
+          <p class="dinas">SEKRETARIAT DAERAH — BAGIAN KESEJAHTERAAN RAKYAT</p>
+          <p class="alamat">
+            Jl. Garuda No. 01 Sumbawa Besar, Nusa Tenggara Barat | Telp/Fax:
+            (0371) 21242<br />
+            Portal Sistem Informasi E-Hibah Daerah Kabupaten Sumbawa
+          </p>
+        </div>
+      </div>
+      <div class="garis-kop-tebal"></div>
+      <div class="garis-kop-tipis"></div>
+    </div>
+
+    <!-- JUDUL LAPORAN -->
+    <div class="judul-laporan">
+      <h2>LEMBAR HASIL VERIFIKASI PENGAJUAN BANTUAN HIBAH DAERAH</h2>
+      <p>
+        Nomor Pengajuan: <strong class="mono">{{submission_number}}</strong> •
+        Dicetak pada {{tanggal_cetak}}
+      </p>
+    </div>
+
+    <!-- RINGKASAN STATUS & ANGGARAN -->
+    <div class="header-meta-box">
+      <table class="meta-table">
+        <tr>
+          <td width="18%" class="bold" style="color: #475569">
+            Tahun Anggaran
+          </td>
+          <td width="38%">: <strong>TA {{fiscal_year}}</strong></td>
+          <td width="18%" class="bold" style="color: #475569">Status Akhir</td>
+          <td width="26%">
+            : <span class="status-pill {{status_class}}">{{status_label}}</span>
+          </td>
+        </tr>
+        <tr>
+          <td class="bold" style="color: #475569">Bidang Pengajuan</td>
+          <td>: {{field}}</td>
+          <td class="bold" style="color: #475569">Tgl. Pengajuan</td>
+          <td>: {{submitted_at}}</td>
+        </tr>
+        <tr>
+          <td class="bold" style="color: #475569">Total Dana Dimohon</td>
+          <td colspan="3">
+            :
+            <strong style="color: #0f766e; font-size: 10px"
+              >{{requested_amount}}</strong
+            >
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- BERITA ACARA / CATATAN VERIFIKASI -->
+    <div class="note-box">
+      <strong style="color: #065f46; text-transform: uppercase; font-size: 8px"
+        >Berita Acara / Catatan Hasil Verifikasi
+        ({{latest_review_date}}):</strong
+      ><br />
+      <span style="color: #0f172a">{{latest_review_note}}</span>
+    </div>
+
+    <!-- I. IDENTITAS PEMOHON -->
+    <div class="section-header">
+      <span class="accent">I.</span> IDENTITAS PENANGGUNG JAWAB PEMOHON
+    </div>
+    <table class="kv-table">
+      <tr>
+        <td class="label">Nama Lengkap</td>
+        <td class="val bold">{{applicant_full_name}}</td>
+        <td class="label">NIK</td>
+        <td class="val mono bold">{{applicant_nik}}</td>
+      </tr>
+      <tr>
+        <td class="label">Tempat, Tgl Lahir</td>
+        <td class="val">{{applicant_birth_place}}, {{applicant_birth_date}}</td>
+        <td class="label">Jenis Kelamin</td>
+        <td class="val">{{applicant_gender}}</td>
+      </tr>
+      <tr>
+        <td class="label">No. HP / WhatsApp</td>
+        <td class="val mono">{{applicant_phone}}</td>
+        <td class="label">Alamat Email</td>
+        <td class="val">{{applicant_email}}</td>
+      </tr>
+      <tr>
+        <td class="label">Alamat Domisili</td>
+        <td class="val" colspan="3">{{applicant_address}}</td>
+      </tr>
+    </table>
+
+    <!-- II. IDENTITAS ORGANISASI / LEMBAGA -->
+    <div class="section-header">
+      <span class="accent">II.</span> IDENTITAS ORGANISASI / LEMBAGA PENGUSUL
+    </div>
+    <table class="kv-table">
+      <tr>
+        <td class="label">Nama Organisasi</td>
+        <td class="val bold">{{org_name}}</td>
+        <td class="label">Jenis Organisasi</td>
+        <td class="val">{{org_type}}</td>
+      </tr>
+      <tr>
+        <td class="label">No. Akta Pendirian</td>
+        <td class="val mono">{{org_deed_number}}</td>
+        <td class="label">Tanggal Pendirian</td>
+        <td class="val">{{org_established_on}}</td>
+      </tr>
+      <tr>
+        <td class="label">No. SK / Registrasi</td>
+        <td class="val mono">{{org_registration_number}}</td>
+        <td class="label">Ketua & No. HP</td>
+        <td class="val">
+          <strong>{{org_chair_name}}</strong> ({{org_chair_phone}})
+        </td>
+      </tr>
+      <tr>
+        <td class="label">Sekretaris</td>
+        <td class="val">{{org_secretary_name}}</td>
+        <td class="label">Bendahara</td>
+        <td class="val">{{org_treasurer_name}}</td>
+      </tr>
+      <tr>
+        <td class="label">Alamat Sekretariat</td>
+        <td class="val" colspan="3">{{org_address}}</td>
+      </tr>
+    </table>
+
+    <!-- III. SUBSTANSI KEGIATAN YANG DIUSULKAN -->
+    <div class="section-header">
+      <span class="accent">III.</span> RINCIAN USULAN KEGIATAN HIBAH
+    </div>
+    <table class="kv-table">
+      <tr>
+        <td class="label">Nama / Perihal Kegiatan</td>
+        <td class="val bold" colspan="3">{{activity_name}}</td>
+      </tr>
+      <tr>
+        <td class="label">Lokasi Kegiatan</td>
+        <td class="val">{{activity_location}}</td>
+        <td class="label">Waktu Pelaksanaan</td>
+        <td class="val">{{activity_period}}</td>
+      </tr>
+      <tr>
+        <td class="label">Latar Belakang</td>
+        <td class="val" colspan="3">{{activity_background}}</td>
+      </tr>
+      <tr>
+        <td class="label">Maksud & Tujuan</td>
+        <td class="val" colspan="3">{{activity_objectives}}</td>
+      </tr>
+      <tr>
+        <td class="label">Manfaat Kegiatan</td>
+        <td class="val" colspan="3">{{activity_expected_benefits}}</td>
+      </tr>
+    </table>
+
+    <!-- IV. KELENGKAPAN DOKUMEN PERSYARATAN -->
+    <div class="section-header">
+      <span class="accent">IV.</span> KELENGKAPAN & STATUS DOKUMEN PERSYARATAN
+      ({{attached_docs_count}}/{{total_docs_count}} TERLAMPIR)
+    </div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th width="5%">NO</th>
+          <th width="34%">NAMA DOKUMEN</th>
+          <th width="23%">NAMA BERKAS & UKURAN</th>
+          <th width="14%">STATUS</th>
+          <th width="24%">CATATAN REVIEW</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{documentRows}}
+      </tbody>
+    </table>
+
+    <!-- V. JEJAK STATUS PENGAJUAN -->
+    <div class="section-header">
+      <span class="accent">V.</span> LINIMASA STATUS PENGAJUAN & VERIFIKASI
+    </div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th width="22%">WAKTU</th>
+          <th width="18%">STATUS</th>
+          <th width="24%">TAHAPAN</th>
+          <th width="36%">KETERANGAN</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{historyRows}}
+      </tbody>
+    </table>
+
+    <!-- TANDA TANGAN PENGESAHAN -->
+    <div class="ttd-container">
+      <table class="ttd-table">
+        <tr>
+          <td width="55%">
+            <div
+              style="
+                font-size: 8px;
+                color: #64748b;
+                padding-top: 8px;
+                line-height: 1.35;
+              "
+            >
+              <strong>Catatan Sistem:</strong><br />
+              • Lembar verifikasi ini dicetak secara elektronik melalui Portal
+              E-Hibah Kabupaten Sumbawa.<br />
+              • Keabsahan dokumen mengacu pada rekam jejak verifikasi Bagian
+              Kesejahteraan Rakyat Setda Kab. Sumbawa.
+            </div>
+          </td>
+          <td width="45%" class="center" style="font-size: 9px">
+            Sumbawa Besar, {{tanggal_ttd}}<br />
+            <strong style="text-transform: uppercase"
+              >Kepala Bagian Kesejahteraan Rakyat<br />Setda Kabupaten
+              Sumbawa</strong
+            >
+            <div style="height: 46px; margin: 4px 0"></div>
+            <span
+              class="bold"
+              style="
+                text-decoration: underline;
+                text-transform: uppercase;
+                font-size: 9.5px;
+              "
+            >
+              {{nama_penandatangan}} </span
+            ><br />
+            <span style="font-size: 8.5px; color: #334155"
+              >NIP. {{nip_penandatangan}}</span
+            >
+          </td>
+        </tr>
+      </table>
+    </div>
+  </body>
+</html>

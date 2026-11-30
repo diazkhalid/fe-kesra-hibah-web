@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Laporan Rekapitulasi Pengajuan Bantuan Hibah Daerah</title>
+    <style>
+      @page {
+        size: A4 landscape;
+        margin: 10mm 12mm 12mm 12mm;
+      }
+
+      body {
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        font-size: 9.5px;
+        color: #1e293b;
+        line-height: 1.4;
+        margin: 0;
+        padding: 0;
+      }
+
+      /* KOP SURAT DINAS */
+      .kop-wrapper {
+        position: relative;
+        padding-bottom: 8px;
+        margin-bottom: 12px;
+      }
+
+      .kop-container {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+
+      .kop-logo-box {
+        position: absolute;
+        left: 10px;
+        top: 0px;
+        width: 75px;
+        text-align: center;
+        z-index: 10;
+      }
+
+      .kop-logo {
+        width: 50px;
+        height: auto;
+        filter: drop-shadow(0px 2px 2px rgba(0, 0, 0, 0.1));
+      }
+
+      .kop-text {
+        width: 100%;
+        padding-left: 75px;
+        padding-right: 20px;
+      }
+
+      .kop-text .pemda {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        color: #334155;
+        text-transform: uppercase;
+        margin: 0;
+      }
+
+      .kop-text .dinas {
+        font-size: 15px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        color: #0f172a;
+        text-transform: uppercase;
+        margin: 2px 0;
+      }
+
+      .kop-text .alamat {
+        font-size: 8px;
+        color: #64748b;
+        font-weight: 400;
+      }
+
+      /* GARIS KOP DINAS */
+      .garis-kop-tebal {
+        border-top: 3px solid #0f172a;
+        margin-top: 6px;
+      }
+      .garis-kop-tipis {
+        border-top: 1px solid #0f172a;
+        margin-top: 2px;
+      }
+
+      /* JUDUL LAPORAN */
+      .judul-laporan {
+        text-align: center;
+        margin: 12px 0 10px 0;
+      }
+
+      .judul-laporan h2 {
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        color: #0f172a;
+        text-transform: uppercase;
+        margin: 0;
+      }
+
+      .judul-laporan p {
+        font-size: 8.5px;
+        color: #64748b;
+        margin: 2px 0 0 0;
+      }
+
+      /* PANEL INFORMASI & FILTER */
+      .info-panel {
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 5px;
+        padding: 8px 10px;
+        margin-bottom: 10px;
+      }
+
+      .info-grid-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .info-grid-table td {
+        border: none;
+        padding: 3px 5px;
+        vertical-align: top;
+        font-size: 9px;
+      }
+
+      .filter-box {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+        padding: 6px 8px;
+        margin-top: 3px;
+      }
+
+      .filter-subtable {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .filter-subtable td {
+        border: none;
+        padding: 2px 4px;
+        font-size: 8.5px;
+        vertical-align: top;
+      }
+
+      /* RINGKASAN STATUS 4 KOLOM */
+      .summary-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 6px 0;
+        margin: 0 -6px 12px -6px;
+      }
+
+      .summary-card {
+        border: 1px solid #cbd5e1;
+        border-radius: 5px;
+        padding: 6px 8px;
+        text-align: center;
+        background: #ffffff;
+      }
+
+      .summary-card .label {
+        font-size: 7.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #475569;
+        display: block;
+      }
+
+      .summary-card .val {
+        font-size: 13px;
+        font-weight: 800;
+        font-family: monospace;
+        margin-top: 2px;
+        display: block;
+      }
+
+      /* TABEL DATA UTAMA */
+      table.data-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 15px;
+      }
+
+      table.data-table th,
+      table.data-table td {
+        border: 1px solid #cbd5e1;
+        padding: 6px 7px;
+        vertical-align: middle;
+      }
+
+      table.data-table th {
+        background-color: #0f766e;
+        color: #ffffff;
+        font-weight: 700;
+        text-align: center;
+        text-transform: uppercase;
+        font-size: 8.2px;
+        letter-spacing: 0.3px;
+      }
+
+      table.data-table tbody tr:nth-child(even) {
+        background-color: #f8fafc;
+      }
+
+      .center {
+        text-align: center;
+      }
+      .right {
+        text-align: right;
+      }
+      .bold {
+        font-weight: 700;
+      }
+      .mono {
+        font-family: monospace;
+      }
+
+      .status-pill {
+        display: inline-block;
+        padding: 2px 6px;
+        border-radius: 999px;
+        font-size: 8px;
+        font-weight: 700;
+        border: 1px solid #cbd5e1;
+      }
+      .status-verified {
+        background-color: #ecfdf5;
+        border-color: #a7f3d0;
+        color: #047857;
+      }
+      .status-waiting {
+        background-color: #f0f9ff;
+        border-color: #bae6fd;
+        color: #0369a1;
+      }
+      .status-rejected {
+        background-color: #fff1f2;
+        border-color: #fecdd3;
+        color: #be123c;
+      }
+      .status-default {
+        background-color: #f1f5f9;
+        border-color: #cbd5e1;
+        color: #334155;
+      }
+
+      /* TANDA TANGAN PENGESAHAN */
+      .ttd-container {
+        width: 100%;
+        margin-top: 15px;
+        page-break-inside: avoid;
+      }
+
+      .ttd-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .ttd-table td {
+        border: none;
+        vertical-align: top;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- KOP SURAT DINAS -->
+    <div class="kop-wrapper">
+      <div class="kop-container">
+        <div class="kop-logo-box">
+          <img src="{{logo}}" class="kop-logo" alt="Logo Pemda" />
+        </div>
+        <div class="kop-text">
+          <p class="pemda">PEMERINTAH KABUPATEN SUMBAWA</p>
+          <p class="dinas">SEKRETARIAT DAERAH — BAGIAN KESEJAHTERAAN RAKYAT</p>
+          <p class="alamat">
+            Jl. Garuda No. 01 Sumbawa Besar, Nusa Tenggara Barat | Telp/Fax:
+            (0371) 21242<br />
+            Portal Sistem Informasi E-Hibah Daerah Kabupaten Sumbawa
+          </p>
+        </div>
+      </div>
+      <div class="garis-kop-tebal"></div>
+      <div class="garis-kop-tipis"></div>
+    </div>
+
+    <!-- JUDUL LAPORAN -->
+    <div class="judul-laporan">
+      <h2>LAPORAN REKAPITULASI PENGAJUAN & HASIL VERIFIKASI HIBAH DAERAH</h2>
+      <p>Bagian Kesejahteraan Rakyat Sekretariat Daerah — Kabupaten Sumbawa</p>
+    </div>
+
+    <!-- PANEL INFORMASI & PARAMETER FILTER -->
+    <div class="info-panel">
+      <table class="info-grid-table">
+        <tr>
+          <td width="14%"><strong>Waktu Cetak</strong></td>
+          <td width="36%">: {{tanggal_cetak}}</td>
+          <td width="16%"><strong>Jumlah Baris Data</strong></td>
+          <td width="34%">
+            :
+            <span style="color: #0f766e; font-weight: bold"
+              >{{total_data}} Proposal</span
+            >
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Operator</strong></td>
+          <td>: {{nama_admin}}</td>
+          <td><strong>Klasifikasi</strong></td>
+          <td>: Dokumen Resmi Terbatas (Bagian Kesra)</td>
+        </tr>
+        <tr>
+          <td colspan="4" style="padding-top: 6px">
+            <strong
+              style="
+                color: #0f172a;
+                font-size: 8.5px;
+                text-transform: uppercase;
+                letter-spacing: 0.3px;
+              "
+            >
+              Parameter Filter & Kriteria Ekstraksi Data:
+            </strong>
+            <div class="filter-box">{{filter_applied_table}}</div>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- RINGKASAN STATUS 4 KARTU -->
+    <table class="summary-table">
+      <tr>
+        <td width="23%">
+          <div
+            class="summary-card"
+            style="background: #f0f9ff; border-color: #bae6fd"
+          >
+            <span class="label" style="color: #0369a1"
+              >Menunggu Verifikasi</span
+            >
+            <span class="val" style="color: #0369a1">{{sum_pending}}</span>
+          </div>
+        </td>
+        <td width="23%">
+          <div
+            class="summary-card"
+            style="background: #ecfdf5; border-color: #a7f3d0"
+          >
+            <span class="label" style="color: #047857">Terverifikasi</span>
+            <span class="val" style="color: #047857">{{sum_verified}}</span>
+          </div>
+        </td>
+        <td width="23%">
+          <div
+            class="summary-card"
+            style="background: #fff1f2; border-color: #fecdd3"
+          >
+            <span class="label" style="color: #be123c">Ditolak</span>
+            <span class="val" style="color: #be123c">{{sum_rejected}}</span>
+          </div>
+        </td>
+        <td width="31%">
+          <div
+            class="summary-card"
+            style="background: #0f766e; border-color: #0f766e"
+          >
+            <span class="label" style="color: #fde047"
+              >Total Akumulasi Dana Disetujui</span
+            >
+            <span class="val" style="color: #ffffff; font-size: 12px"
+              >{{sum_approved_amount}}</span
+            >
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <!-- TABEL DATA LAPORAN HIBAH -->
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th width="4%">NO</th>
+          <th width="13%">NOMOR PENGAJUAN</th>
+          <th width="16%">NAMA ORGANISASI</th>
+          <th width="13%">NAMA PEMOHON</th>
+          <th width="11%">STATUS</th>
+          <th width="10%">TGL PENGAJUAN</th>
+          <th width="10%">TGL VERIFIKASI</th>
+          <th width="11%">JUMLAH DANA</th>
+          <th width="12%">CATATAN</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{rowsDetail}}
+      </tbody>
+    </table>
+
+    <!-- TANDA TANGAN PENGESAHAN -->
+    <div class="ttd-container">
+      <table class="ttd-table">
+        <tr>
+          <td width="55%">
+            <div
+              style="
+                font-size: 8px;
+                color: #64748b;
+                padding-top: 10px;
+                line-height: 1.3;
+              "
+            >
+              <strong>Catatan Sistem:</strong><br />
+              • Dokumen rekapitulasi ini dicetak otomatis secara elektronik dari
+              Portal E-Hibah Kabupaten Sumbawa.<br />
+              • Data pengajuan mengacu pada hasil verifikasi administratif
+              Bagian Kesejahteraan Rakyat Setda Kab. Sumbawa.
+            </div>
+          </td>
+          <td width="45%" class="center" style="font-size: 9px">
+            Sumbawa Besar, {{tanggal_ttd}}<br />
+            <strong style="text-transform: uppercase"
+              >Kepala Bagian Kesejahteraan Rakyat<br />Setda Kabupaten
+              Sumbawa</strong
+            >
+            <div style="height: 48px; margin: 4px 0"></div>
+            <span
+              class="bold"
+              style="
+                text-decoration: underline;
+                text-transform: uppercase;
+                font-size: 9.5px;
+              "
+            >
+              {{nama_penandatangan}} </span
+            ><br />
+            <span style="font-size: 8.5px; color: #334155"
+              >NIP. {{nip_penandatangan}}</span
+            >
+          </td>
+        </tr>
+      </table>
+    </div>
+  </body>
+</html>
