@@ -79,11 +79,11 @@ export default function AdminSidebar({
           href: "/dashboard/admin/data-pemohon",
           icon: Users,
         },
-        {
-          label: "Pengaturan",
-          href: "/dashboard/admin/pengaturan",
-          icon: Settings,
-        },
+        // {
+        //   label: "Pengaturan",
+        //   href: "/dashboard/admin/pengaturan",
+        //   icon: Settings,
+        // },
       ],
     },
   ];
