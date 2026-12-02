@@ -6,7 +6,7 @@ import Footer from "@/shared/components/Footer";
 import { Providers } from "./providers";
 
 export const metadata: Metadata = {
-  title: "Pengajuan Hibah Kabupaten Sumbawa",
+  title: "E-Hibah",
   description:
     "Portal resmi layanan pengajuan, verifikasi, dan pemantauan dana hibah Pemerintah Kabupaten Sumbawa.",
 };

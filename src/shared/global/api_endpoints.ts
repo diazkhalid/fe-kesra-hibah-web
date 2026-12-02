@@ -46,6 +46,9 @@ const API_ENDPOINT = {
       GET: `${baseUrl}/admin/reports/verification`,
     },
   },
+  LANDING: {
+    STATS: `${baseUrl}/public/dashboard`,
+  },
 };
 
 export default API_ENDPOINT;

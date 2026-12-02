@@ -217,16 +217,16 @@ export default function LoginPage() {
           </form>
 
           {/* Divider Opsi Alternatif */}
-          <div className="relative flex items-center justify-center">
+          {/* <div className="relative flex items-center justify-center">
             <div className="border-t border-slate-200/80 w-full" />
             <span className="bg-white px-3 text-[10.5px] font-medium text-slate-400 shrink-0">
               atau lanjutkan dengan
             </span>
             <div className="border-t border-slate-200/80 w-full" />
-          </div>
+          </div> */}
 
           {/* Tombol Login Google di Bagian Bawah */}
-          <button
+          {/* <button
             type="button"
             onClick={handleGoogleLogin}
             disabled={isBusy}
@@ -263,7 +263,7 @@ export default function LoginPage() {
                 ? "Menghubungkan ke Google..."
                 : "Login dengan Google"}
             </span>
-          </button>
+          </button> */}
 
           {/* Link Registrasi */}
           <p className="text-center text-xs text-slate-600 pt-1">
