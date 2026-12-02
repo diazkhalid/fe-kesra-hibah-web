@@ -33,6 +33,7 @@ import {
   GrantApplicationDocument,
   GrantApplicationStatus,
   GrantDocumentReviewStatus,
+  PemohonGrantApplicationDetail,
 } from "@/features/pemohon-pengajuan/types/pengajuan.type";
 import { usePemohonPengajuan } from "@/features/pemohon-pengajuan/hooks/usePengajuan.hook";
 
@@ -151,7 +152,11 @@ export default function DetailPengajuanPage() {
   const [previewDoc, setPreviewDoc] = useState<GrantApplicationDocument | null>(
     null,
   );
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
+  const [toastBanner, setToastBanner] = useState<{
+    type: "success" | "error";
+    message: string;
+  } | null>(null);
 
   useEffect(() => {
     if (idParam) {
@@ -159,9 +164,9 @@ export default function DetailPengajuanPage() {
     }
   }, [idParam, fetchDetailHistory]);
 
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 4000);
+  const showToast = (type: "success" | "error", message: string) => {
+    setToastBanner({ type, message });
+    setTimeout(() => setToastBanner(null), 4000);
   };
 
   if (isLoadingDetail) {
@@ -213,7 +218,7 @@ export default function DetailPengajuanPage() {
     );
   }
 
-  const submission = detailHistory;
+  const submission: PemohonGrantApplicationDetail = detailHistory;
   const statusInfo =
     STATUS_META[submission.status] ?? STATUS_META.menunggu_verifikasi;
   const StatusIcon = statusInfo.icon;
@@ -239,18 +244,57 @@ export default function DetailPengajuanPage() {
   // Linimasa status dari status_history
   const statusHistoryList = submission.status_history || [];
 
-  const handleDownloadReceipt = () => {
-    const receiptText = `BUKTI REGISTRASI PENGAJUAN HIBAH\nPemerintah Kabupaten Sumbawa - Bagian Kesejahteraan Rakyat\n====================================================\nNomor Pengajuan : ${submission.submission_number}\nTanggal         : ${submittedDateTime.date} (${submittedDateTime.time})\nPemohon         : ${submission.applicant.full_name} (NIK: ${submission.applicant.nik})\nOrganisasi      : ${submission.organization.name}\nKegiatan        : ${submission.activity.activity_name}\nJumlah Dana     : ${formatRupiah(submission.requested_amount)}\nStatus Terkini  : ${statusInfo.label}\n`;
-    const blob = new Blob([receiptText], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `Bukti_Pengajuan_${submission.submission_number}.txt`;
-    a.click();
-    URL.revokeObjectURL(url);
-    showToast(
-      `Bukti pengajuan ${submission.submission_number} berhasil diunduh.`,
-    );
+  const handleDownloadReceipt = async () => {
+    if (!submission || isDownloadingPdf) return;
+
+    setIsDownloadingPdf(true);
+    setToastBanner(null);
+
+    try {
+      const response = await fetch("/api/export/bukti-pengajuan", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          submission,
+        }),
+      });
+
+      if (!response.ok) {
+        const errJson = await response.json().catch(() => ({}));
+        throw new Error(
+          errJson.message || "Gagal mengunduh PDF bukti pengajuan.",
+        );
+      }
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      const safeNumber = submission.submission_number.replace(
+        /[^a-zA-Z0-9-_]/g,
+        "_",
+      );
+      link.setAttribute("download", `Bukti_Pengajuan_Hibah_${safeNumber}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+
+      showToast(
+        "success",
+        `Bukti pengajuan ${submission.submission_number} berhasil dicetak dan diunduh (PDF).`,
+      );
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Terjadi kesalahan saat mencetak bukti pengajuan.";
+      showToast("error", message);
+    } finally {
+      setIsDownloadingPdf(false);
+    }
   };
 
   return (
@@ -307,30 +351,55 @@ export default function DetailPengajuanPage() {
           </p>
         </div>
 
-        {/* Tombol Download Bukti Pengajuan */}
+        {/* Tombol Cetak Bukti Pengajuan (PDF Puppeteer) */}
         <div className="flex flex-wrap items-center gap-2 self-start lg:self-auto">
           <button
             type="button"
             onClick={handleDownloadReceipt}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-app-primary hover:bg-app-primary-800 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+            disabled={isDownloadingPdf}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-app-primary hover:bg-app-primary-800 disabled:opacity-60 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5 text-app-secondary" />
-            <span>Download Bukti Pengajuan</span>
+            {isDownloadingPdf ? (
+              <>
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-app-secondary" />
+                <span>Mencetak Bukti PDF...</span>
+              </>
+            ) : (
+              <>
+                <Download className="w-3.5 h-3.5 text-app-secondary" />
+                <span>Cetak Bukti Pengajuan</span>
+              </>
+            )}
           </button>
         </div>
       </div>
 
       {/* Toast Notification */}
-      {toastMessage && (
-        <div className="flex items-center justify-between gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs font-semibold text-emerald-800">
+      {toastBanner && (
+        <div
+          role={toastBanner.type === "error" ? "alert" : "status"}
+          className={`flex items-center justify-between gap-2 rounded-xl border px-4 py-3 text-xs font-semibold ${
+            toastBanner.type === "success"
+              ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+              : "bg-red-50 border-red-200 text-red-700"
+          }`}
+        >
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span>{toastMessage}</span>
+            {toastBanner.type === "success" ? (
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            ) : (
+              <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+            )}
+            <span>{toastBanner.message}</span>
           </div>
           <button
             type="button"
-            onClick={() => setToastMessage(null)}
-            className="text-emerald-600 hover:text-emerald-900 cursor-pointer"
+            onClick={() => setToastBanner(null)}
+            className={`cursor-pointer ${
+              toastBanner.type === "success"
+                ? "text-emerald-600 hover:text-emerald-900"
+                : "text-red-600 hover:text-red-900"
+            }`}
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -372,7 +441,10 @@ export default function DetailPengajuanPage() {
               Total Dana yang Dimohon
             </p>
             <p className="text-xl sm:text-2xl font-extrabold text-app-secondary-300 tracking-tight">
-              {formatRupiah(submission.requested_amount)}
+              {formatRupiah(
+                submission.activity?.requested_amount ??
+                  submission.requested_amount,
+              )}
             </p>
             <p className="text-[10.5px] text-app-primary-100 truncate pt-0.5">
               Oleh: {submission.organization.name}
