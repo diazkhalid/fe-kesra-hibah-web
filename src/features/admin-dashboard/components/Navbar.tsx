@@ -290,7 +290,7 @@ export default function PemohonNavbar() {
                 </div>
 
                 {/* Daftar Aksi Akun */}
-                <div className="p-1.5 space-y-0.5">
+                {/* <div className="p-1.5 space-y-0.5">
                   <Link
                     href="/dashboard/pemohon/profil"
                     onClick={() => setIsAccountOpen(false)}
@@ -299,7 +299,7 @@ export default function PemohonNavbar() {
                     <UserCircle2 className="w-4 h-4 text-app-primary" />
                     <span>Profil Saya</span>
                   </Link>
-                </div>
+                </div> */}
 
                 {/* Tombol Logout */}
                 <div className="p-1.5 border-t border-slate-100">

@@ -17,6 +17,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { useAuthUser } from "@/shared/contexts/SessionContext";
+import APP_CONFIG from "@/shared/global/app_config";
 
 interface NotificationPreview {
   id: string;
@@ -44,7 +45,8 @@ export default function PemohonNavbar() {
   const displayName =
     user?.full_name || (isAuthLoading ? "Memuat..." : "Pemohon");
   const displayEmail = user?.email || "-";
-  const displayAvatar = user?.profile?.profile_photo_url || null;
+  const displayAvatar =
+    APP_CONFIG.STORAGE_URL + (user?.profile?.profile_photo_url || "") || null;
   const roleName = user?.role || "User";
 
   const unreadNotifications = notifications.filter(

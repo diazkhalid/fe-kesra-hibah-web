@@ -762,7 +762,7 @@ export default function RiwayatPengajuanPage() {
                                 <span>Detail</span>
                               </Link>
 
-                              <button
+                              {/* <button
                                 type="button"
                                 onClick={() =>
                                   setOpenActionId(isMenuOpen ? null : item.id)
@@ -781,7 +781,7 @@ export default function RiwayatPengajuanPage() {
                                 <div className="absolute right-0 top-9 w-56 rounded-2xl bg-white shadow-xl shadow-slate-900/15 border border-slate-200/90 py-1.5 z-40 text-left">
                                   {renderContextualMenuItems(item)}
                                 </div>
-                              )}
+                              )} */}
                             </div>
                           </td>
                         </tr>

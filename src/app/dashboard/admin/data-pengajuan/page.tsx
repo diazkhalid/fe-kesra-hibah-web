@@ -724,7 +724,7 @@ export default function AdminDataPengajuanPage() {
                             <span>Detail</span>
                           </Link>
 
-                          <button
+                          {/* <button
                             type="button"
                             onClick={() =>
                               setOpenMenuId(isMenuOpen ? null : item.id)
@@ -743,7 +743,7 @@ export default function AdminDataPengajuanPage() {
                             <div className="absolute right-0 top-9 w-52 rounded-2xl bg-white shadow-xl shadow-slate-900/15 border border-slate-200/90 py-1.5 z-40 text-left">
                               {renderAdminActionsMenu(item)}
                             </div>
-                          )}
+                          )} */}
                         </div>
                       </td>
                     </tr>

@@ -424,7 +424,7 @@ export default function BuatPengajuanPage() {
           </p>
         </div>
 
-        <button
+        {/* <button
           type="button"
           onClick={handleSaveDraft}
           disabled={isSaving}
@@ -436,7 +436,7 @@ export default function BuatPengajuanPage() {
             <Save className="w-3.5 h-3.5 text-app-primary" />
           )}
           <span>Simpan Draft</span>
-        </button>
+        </button> */}
       </div>
 
       {/* Notifikasi Draft Tersimpan */}
